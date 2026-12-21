@@ -8,15 +8,21 @@ A single-page live scanner for XAUUSD and BTCUSD: six timeframes, entry, stop an
 
 ## Strategies
 
-**Trend Dip (default).** Judged once per closed 15-minute candle, only between 07:00 and 21:00 UTC (London and New York hours). The 1-hour and 4-hour trends (EMA50 vs EMA200) must agree, and it trades only in that direction. Fires when the previous 15M candle closed more than 2.0 standard deviations outside the 20-bar Bollinger band against the trend, with RSI(14) below 40 for a buy or above 60 for a sell, and the candle that just closed is back inside the band. Stop 2.5 × 15M ATR; half closes at 0.5R, the rest at the band middle; anything still open after 6 hours closes at market.
+**Trend Dip (default).** Judged once per closed 15-minute candle, only between 07:00 and 21:00 UTC (London and New York hours). The 1-hour and 4-hour trends (EMA50 vs EMA200) must agree, and it trades only in that direction. Fires when the previous 15M candle closed more than 2.0 standard deviations outside the 20-bar Bollinger band against the trend, with RSI(14) below 40 for a buy or above 60 for a sell, and the candle that just closed is back inside the band. Stop 2.5 × 15M ATR; half closes at 0.5R (TP1); after TP1 the rest follows the price on a trailing stop 2 × 15M ATR behind the best price; anything still open after 12 hours closes at market.
 
-Tested on 150 days of Binance XAUUSDT 1-minute candles (24 Jul – 21 Dec 2026) with a $0.30 spread per trade: 60 trades, 75% won, +0.24R a trade, profit factor 2.2, worst drawdown 1.8R; on the unseen last 36 days 18 trades, 78% won, +0.20R. The 4H rule improved all 15 settings tried, and the same setup against the 4H trend lost in 13 of 15. Caution: gold fell throughout the period, so 56 of the 60 trades were sells; behaviour in a rising market is untested.
+Tested on 150 days of Binance XAUUSDT 1-minute candles (24 Jul – 21 Dec 2026) with a $0.30 spread per trade: 61 trades, 80% won, +0.29R a trade, profit factor 2.55, worst drawdown 1.4R; on the unseen last 36 days 19 trades, 79% won, +0.20R. With a fixed second target instead of the trailing stop the same entries won 75% at +0.24R. The average win is 0.60R against an average loss of 0.96R, so it needs to win more than about 62% of the time. The 4H rule improved all 15 settings tried, and the same setup against the 4H trend lost in 13 of 15. Caution: gold fell throughout the period, so 56 of the 60 trades were sells; behaviour in a rising market is untested.
 
 **Key levels and structure (display only).** The app shows today's, the previous day's, the Asia session's and the previous week's highs and lows, and each timeframe's state (trend, pullback, deep pullback, reversing) against its EMA21/50/200. Trading reversals at those levels (1,074 versions) and pullback entries on 5M–1H (246 versions) were tested and did not hold up, so they do not fire signals.
 
 **Signal timeframes.** The same idea was tested on 1M, 5M, 15M and 30M signal candles over every parameter combination. No 1M or 5M version stayed profitable on unseen data; 30M was marginal; 15M was the only timeframe where most versions worked.
 
 **Trend pullback, Momentum strict / balanced / loose.** The earlier modes, kept for comparison: 50–53% wins and −0.03R to +0.03R a trade over the same 120 days. A Fibonacci pullback and a liquidity-sweep reversal were also tried and rejected (good in training, about zero on unseen data). Nothing held up on BTC.
+
+## Practice account (auto trade book)
+
+Practice money only; no order is ever sent to a broker. Every signal is booked at the lot size the Risk % allows (or at the 0.01 minimum lot with the real risk shown), half is closed at TP1 and the rest by the trailing stop, the stop or the time limit. The book records entry, exit, result in R and dollars and the time held, shows profit factor, average R, worst drawdown and the current streak, and can be copied as CSV. A daily loss guard stops booking after two losing trades in a UTC day. Open trades survive a page reload but are only tracked while the page is open.
+
+Fast 1M and 5M scalping entries were tested with the same trend and hours rules (404 versions) and did not hold up, so there is no faster mode.
 
 ## Live feed
 
