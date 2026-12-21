@@ -1,0 +1,61 @@
+name: Build Android APK
+
+# Builds the AURIX Android app and publishes the APK under Releases ("AURIX for Android").
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Write the Android Studio project
+        run: bash android/make-project.sh android/project
+
+      - name: Build the APK
+        run: gradle -p android/project assembleDebug --no-daemon --stacktrace
+
+      - name: Collect the files
+        run: |
+          mkdir -p out
+          cp android/project/app/build/outputs/apk/debug/app-debug.apk out/Aurix.apk
+          cd android
+          zip -qr ../out/Aurix-AndroidStudio-project.zip project -x 'project/.gradle/*' 'project/build/*' 'project/app/build/*'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aurix-android
+          path: out/
+
+      - name: Publish the download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: AURIX for Android
+          body: |
+            Aurix.apk - install on an Android phone (Android 8 or newer). Allow "install unknown apps" for your browser or file manager when asked.
+            Aurix-AndroidStudio-project.zip - the full source project; unzip it and open the folder in Android Studio.
+            The app shows the live AURIX terminal, keeps it scanning in the background and turns signals into phone notifications.
+            Practice account only: the app never places trades. Not financial advice.
+            This build is signed with a temporary debug key, so to install a newer build, uninstall the old one first.
+          files: |
+            out/Aurix.apk
+            out/Aurix-AndroidStudio-project.zip
