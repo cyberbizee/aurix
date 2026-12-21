@@ -280,6 +280,42 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
 /* light that follows the pointer across a panel (mouse only) */
 @media(hover:hover){.panel{background-image:radial-gradient(260px circle at var(--mx,-400px) var(--my,-400px),rgba(245,196,81,.09),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel));transition:border-color .3s,transform .3s}
   .panel:hover{border-color:#3a3320}}
+
+/* ---------- sniper entry panel ---------- */
+#sniper{border-color:#2a2f40}
+#sniper.s2{border-color:var(--gold);box-shadow:0 0 34px rgba(245,196,81,.16)}
+#sniper.s3{border-color:var(--gold);animation:snArm 1.1s ease-in-out infinite}
+#sniper.s4.buy{border-color:var(--up);animation:glowB 1.2s ease-in-out infinite}#sniper.s4.sell{border-color:var(--down);animation:glowS 1.2s ease-in-out infinite}
+@keyframes snArm{50%{box-shadow:0 0 60px rgba(245,196,81,.5),0 0 60px rgba(245,196,81,.14) inset}}
+.snhead{display:flex;align-items:center;gap:14px}
+.scope{width:74px;height:74px;flex:none;position:relative;border-radius:50%;border:2px solid var(--golddim);background:radial-gradient(circle,rgba(245,196,81,.14),transparent 62%)}
+.scope::before,.scope::after{content:"";position:absolute;background:var(--gold);opacity:.75}
+.scope::before{left:50%;top:-7px;bottom:-7px;width:1px}.scope::after{top:50%;left:-7px;right:-7px;height:1px}
+.scope i{position:absolute;inset:9px;border-radius:50%;border:1px dashed var(--gold);animation:spin 7s linear infinite}
+.scope b{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--flat);box-shadow:0 0 12px currentColor}
+#sniper.s2 .scope i{animation-duration:3s}#sniper.s3 .scope i{animation-duration:1.1s}#sniper.s3 .scope{border-color:var(--gold)}
+#sniper.s3 .scope b,#sniper.s2 .scope b{background:var(--gold);color:var(--gold);animation:ping2 1s ease-out infinite}
+#sniper.s4.buy .scope b{background:var(--up);color:var(--up)}#sniper.s4.sell .scope b{background:var(--down);color:var(--down)}
+@keyframes ping2{to{box-shadow:0 0 0 12px rgba(245,196,81,0)}}
+#snState{font-size:26px;font-weight:900;letter-spacing:.1em;line-height:1.05;background:linear-gradient(90deg,var(--gold2),var(--gold),var(--gold2));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.6s linear infinite}
+#sniper.s0 #snState{background:none;color:var(--flat);animation:none}
+#sniper.s4.buy #snState{background:none;color:var(--up);text-shadow:0 0 24px rgba(25,227,161,.6)}#sniper.s4.sell #snState{background:none;color:var(--down);text-shadow:0 0 24px rgba(255,77,109,.6)}
+#snSub{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.45}
+.sntimer{margin-left:auto;text-align:right;flex:none}.sntimer b{display:block;font:700 20px var(--mono);color:var(--gold2)}.sntimer span{font-size:9px;letter-spacing:.16em;color:var(--mute)}
+.snsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 4px}
+.snsteps div{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:6px 2px;border-radius:7px;border:1px solid var(--line);color:var(--mute);background:#0b0e14}
+.snsteps div.ok{color:#07080c;background:var(--gold);border-color:var(--gold);font-weight:800}.snsteps div.on{color:var(--gold2);border-color:var(--gold);animation:blink 1s infinite}
+.snlad{position:relative;height:46px;margin:12px 4px 2px;border-radius:8px;background:linear-gradient(90deg,rgba(25,227,161,.2) 0 12%,#0b0e14 12% 88%,rgba(255,77,109,.2) 88%);border:1px solid var(--line)}
+.snlad u{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}.snlad u.zone{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.snlad em{position:absolute;bottom:3px;transform:translateX(-50%);font:normal 9px var(--mono);color:var(--mute);white-space:nowrap}
+.snlad i{position:absolute;top:5px;width:3px;height:22px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 14px 2px #fff;transition:left .35s}
+.snrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-top:6px;background:#0b0e14;font-size:12px}
+.snrow span small{display:block;color:var(--mute);font-size:10.5px;margin-top:2px}
+.snrow b{font:700 15px var(--mono)}.snrow i{font:normal 11px var(--mono);color:var(--mute);min-width:70px;text-align:right}
+.snrow.hot{border-color:var(--gold)}.snrow.hot b{color:var(--gold2);text-shadow:0 0 12px rgba(245,196,81,.6)}
+.snrow.go{border-color:var(--up)}.snrow.go i{color:var(--up)}
+#snNote{font-size:11px;color:var(--mute);margin-top:10px;line-height:1.5}
+.sigfoot select{min-width:0;max-width:100%;flex:1 1 180px;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -399,6 +435,20 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
         </select>
         <button class="btn" id="closeSig" style="display:none">Close signal</button>
       </div>
+    </section>
+
+
+    <section class="panel s0" id="sniper">
+      <h2>Sniper entry · pullback → reversal <span class="right" id="snSide"></span></h2>
+      <div class="snhead">
+        <div class="scope"><i></i><b></b></div>
+        <div><div id="snState">LOADING</div><div id="snSub">Loading candles…</div></div>
+        <div class="sntimer"><b id="snClock">--:--</b><span>15M CANDLE CLOSES</span></div>
+      </div>
+      <div class="snsteps" id="snSteps"></div>
+      <div class="snlad" id="snLad"></div>
+      <div id="snRows"></div>
+      <div id="snNote">The exact prices of the Trend Dip rule, worked out live on every tick. In a 150-day test on gold that rule won 80% of 61 trades (after a $0.30 spread; almost all were sells in a falling market, so a rising market is untested). This panel shows where and when the entry is; it does not change those odds. Past results do not promise future ones. Not financial advice.</div>
     </section>
 
     <section class="panel" id="paper">
@@ -627,6 +677,58 @@ function dipCheck(c15,c1h,c4h,e,T){
 function liveCheck(){if(S.price==null)return null;const mode=$('mode').value;
   if(mode==='dip'){const T=Date.now();return dipCheck(closedOf(S.c['15m'],9e5,T),closedOf(S.c['1h'],36e5,T),closedOf(S.c['4h'],144e5,T),S.price,T)}
   const an=TFS.map(t=>S.an[t.k]);return an.every(Boolean)?entryCheck(an,mode,S.price):null}
+/* ---------- sniper entry: the exact prices of the Trend Dip rule ----------
+   Pullback zone: the price the 15M candle now forming must CLOSE beyond to be more than 2σ outside its 20-bar band
+   against the trend (the band includes that close, so the price is solved for, not read off).
+   Reversal trigger: after such a close, the price the next candle must close back inside of. That close is the entry. */
+function snipe(){
+  const T=Date.now(),all=S.c['15m'];if(!all||all.length<60||S.price==null)return null;
+  const c15=closedOf(all,9e5,T),c1h=closedOf(S.c['1h'],36e5,T),c4h=closedOf(S.c['4h'],144e5,T);
+  if(c15.length<60||c1h.length<210||c4h.length<210)return null;
+  const ck=dipCheck(c15,c1h,c4h,S.price,T),up=ck.up,k1=up?1:-1,cl=c15.map(x=>x.c),n=cl.length;
+  // 19 closed closes + the forming close P: solve (P-mean)/sd = ±z for P. Values are shifted by b0 to keep the sums small.
+  const b0=cl[n-1];let a=0,b=0;for(let j=n-19;j<n;j++){const v=cl[j]-b0;a+=v;b+=v*v}
+  const z2=DIP.z*DIP.z,qa=361-19*z2,qb=-38*a+2*a*z2,qc=a*a-z2*(20*b-a*a),dd=Math.sqrt(Math.max(0,qb*qb-4*qa*qc));
+  const hi=b0+(-qb+dd)/(2*qa),lo=b0+(-qb-dd)/(2*qa),zone=up?lo:hi,mid=b0+a/19;
+  const p=S.price,m=(a+(p-b0))/20,sd=Math.sqrt(Math.max(1e-18,(b+(p-b0)**2)/20-m*m)),zNow=((p-b0)-m)/sd;
+  const tr=c=>{const h=c.map(x=>x.c),e1=ema(h,50),e2=ema(h,200);return e1[e1.length-1]>e2[e2.length-1]};
+  const agree=tr(c4h)===up,hr=new Date(T).getUTCHours(),hours=hr>=DIP.h0&&hr<DIP.h1;
+  const stretched=up?ck.z<-DIP.z:ck.z>DIP.z,rOK=up?ck.rsiP!=null&&rsi(cl)[n-1]<DIP.r:rsi(cl)[n-1]>100-DIP.r;   // the candle that just closed
+  const rNow=rsi(cl.concat(p))[n],inZone=up?p<zone:p>zone,A=ck.atr,dist=DIP.slA*A;
+  return{up,k1,agree,hours,stretched,rOK,rLast:rsi(cl)[n-1],rNow,inZone,zone,mid,hi,lo,zNow,zLast:ck.z,A,dist,left:9e5-(T%9e5),
+    armed:agree&&hours&&stretched&&rOK,confirmNow:stretched&&!inZone}
+}
+function renderSniper(){
+  const box=$('sniper');if(!box)return;const q=snipe(),s=S.sig;
+  if(!q){put($('snRows'),'');return}
+  const side=q.up?'BUY':'SELL',beyond=q.up?'below':'above',inside=q.up?'above':'below',p=S.price,$d=v=>'$'+Math.abs(v).toFixed(2);
+  let st=1,name='HUNTING',sub;
+  if(s){st=4;name=s.side+' LIVE';sub=`Entry ${f2(s.entry)} · stop ${f2(s.sl)} · ${s.hit?'target 1 hit, trailing the rest':'target 1 '+f2(s.tp[0])}`}
+  else if(S.mode!=='live'){st=0;name='NO LIVE FEED';sub='Demo prices — the sniper only works on the live feed.'}
+  else if(marketClosed()){st=0;name='MARKET CLOSED';sub='Spot gold is closed for the weekend.'}
+  else if(!q.agree){st=0;name='STAND BY';sub=`1H trend is ${q.up?'up':'down'} but 4H disagrees. No entries until both point the same way.`}
+  else if(!q.hours){st=0;name='STAND BY';sub=`Outside ${DIP.h0}:00–${DIP.h1}:00 UTC. The same setup lost money outside these hours in testing.`}
+  else if(q.armed){st=3;name='ARMED';sub=q.confirmNow?`Reversal is showing: if this candle closes ${inside} ${f2(q.zone)}, the ${side} fires at the close.`:`Still stretched. Waiting for a 15M close back ${inside} ${f2(q.zone)}.`}
+  else if(q.stretched&&!q.rOK){st=1;sub=`Last candle closed in the zone, but RSI was ${q.rLast.toFixed(0)} (needs ${q.up?'below '+DIP.r:'above '+(100-DIP.r)}). Waiting for a cleaner stretch.`}
+  else if(q.inZone){st=2;name='IN THE ZONE';sub=`Price is ${beyond} the pullback zone. It must CLOSE there at the candle end to arm the ${side}.`}
+  else sub=`Trend is ${q.up?'up':'down'}: hunting a ${side}. Waiting for a ${q.up?'dip':'spike'} to ${f2(q.zone)}.`;
+  box.className='panel s'+st+(s?(s.side==='BUY'?' buy':' sell'):'');
+  $('snState').textContent=name;$('snSub').textContent=sub;
+  put($('snSide'),`<span class="${q.up?'up-t':'down-t'}" style="font-weight:800;letter-spacing:.12em">${q.agree?side+' ONLY':'NO SIDE'}</span>`);
+  const l=Math.max(0,q.left),mm=Math.floor(l/6e4),ss=Math.floor(l%6e4/1e3);$('snClock').textContent=mm+':'+String(ss).padStart(2,'0');
+  const stp=[['Trend 1H+4H',q.agree],['Hours',q.hours],['Pullback',q.armed||!!s],['Reversal',!!s]],cur=s?4:!q.agree?0:!q.hours?1:q.armed?3:2;
+  put($('snSteps'),stp.map((x,i)=>`<div class="${x[1]?'ok':i===cur?'on':''}">${i+1} · ${x[0]}</div>`).join(''));
+  // ladder: lower band … middle … upper band, price marker, the zone edge in gold
+  const span=(q.hi-q.lo)||1,x=v=>Math.max(1,Math.min(99,12+(v-q.lo)/span*76));
+  put($('snLad'),`<u style="left:12%" class="${q.up?'zone':''}"></u><u style="left:50%"></u><u style="left:88%" class="${q.up?'':'zone'}"></u><em style="left:12%">${f2(q.lo)}</em><em style="left:50%">mid ${f2(q.mid)}</em><em style="left:88%">${f2(q.hi)}</em><i id="snMark"></i>`);
+  const mk=$('snMark');if(mk)mk.style.left=x(p).toFixed(1)+'%';
+  const d=(q.zone-p)*-q.k1,e=p,sl=e-q.k1*q.dist,t1=e+q.k1*q.dist*DIP.t1;let h='';
+  h+=`<div class="snrow${st===2?' hot':''}"><span>1 · Pullback zone<small>15M must close ${beyond} this (${DIP.z}σ stretch, RSI ${q.up?'below '+DIP.r:'above '+(100-DIP.r)} — now ${q.rNow.toFixed(0)})</small></span><b>${f2(q.zone)}</b><i>${q.inZone?'inside by '+$d(d):$d(d)+' away'}</i></div>`;
+  h+=`<div class="snrow${st===3?' hot':''}${st===3&&q.confirmNow?' go':''}"><span>2 · Reversal trigger<small>${q.armed?`this candle must close back ${inside} this — that close is the entry`:`after a close in the zone, the next 15M close back ${inside} the band is the entry`}</small></span><b>${q.armed?f2(q.zone):'—'}</b><i>${q.armed?(q.confirmNow?'confirming':'not yet'):'waiting'}</i></div>`;
+  if(s)h+=`<div class="snrow go"><span>Live trade<small>${s.hit?'half closed at target 1; stop trails 2 × ATR behind the best price':'stop 2.5 × ATR, half off at target 1, then trailing'}</small></span><b>${f2(s.entry)}</b><i>SL ${f2(s.sl)}</i></div>`;
+  else h+=`<div class="snrow"><span>If it fired at this price<small>stop ${DIP.slA} × 15M ATR (${$d(q.dist)}) · half off at ${DIP.t1}R, rest trails ${DIP.trA} × ATR</small></span><b>${f2(e)}</b><i>SL ${f2(sl)}<br>TP1 ${f2(t1)}</i></div>`;
+  put($('snRows'),h);
+}
 function reasons(){
   const ck=liveCheck();if(!ck)return{ok:false,out:['Loading candles…']};const out=ck.out.slice();
   if(S.mode==='live'&&marketClosed())out.unshift('Spot gold is closed for the weekend — signals are paused until it reopens (Sunday 23:00 UTC)');
@@ -1072,7 +1174,7 @@ function render(){
     el.querySelector('.ax').textContent=a.adx.toFixed(1);el.querySelector('.mc').textContent=(a.hist>0?'▲ ':'▼ ')+Math.abs(a.hist).toFixed(2);
     el.querySelector('.at').textContent='$'+a.atr.toFixed(2);const q=el.querySelector('.stt');q.textContent=a.st;q.className='stt '+a.stc}
   renderStruct();renderLevels();
-  renderWatch();renderSignal();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
+  renderWatch();renderSignal();renderSniper();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
 }
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 /* ---------- key levels: highs and lows ---------- */
