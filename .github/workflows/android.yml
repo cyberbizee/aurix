@@ -25,7 +25,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.7'
 
       - name: Write the Android Studio project
         run: bash android/make-project.sh android/project
@@ -55,7 +55,7 @@ jobs:
             Aurix-AndroidStudio-project.zip - the full source project; unzip it and open the folder in Android Studio.
             The app shows the live AURIX terminal, keeps it scanning in the background and turns signals into phone notifications.
             Practice account only: the app never places trades. Not financial advice.
-            This build is signed with a temporary debug key, so to install a newer build, uninstall the old one first.
+            Version 1.1 uses a fixed signing key: if version 1.0 is on the phone, uninstall it once first; later updates install over the app.
           files: |
             out/Aurix.apk
             out/Aurix-AndroidStudio-project.zip
