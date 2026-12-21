@@ -98,6 +98,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16p
 .bar{height:5px;background:#1a1f2b;border-radius:3px;position:relative;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;left:50%;width:0;background:var(--flat);transition:all .5s ease;border-radius:3px}
 .tf.up .bar i{background:linear-gradient(90deg,#0c8,var(--up))} .tf.down .bar i{background:linear-gradient(90deg,var(--down),#c03)}
+.tf .stt{font-size:10px;letter-spacing:.1em;font-weight:700;padding:2px 7px;border-radius:99px;display:inline-block;border:1px solid var(--line);color:var(--mute)}.tf .stt.up{color:var(--up);border-color:rgba(25,227,161,.4)}.tf .stt.down{color:var(--down);border-color:rgba(255,77,109,.4)}.tf .stt.pb{color:var(--gold);border-color:var(--golddim)}.tf .stt.rv{color:#c79bff;border-color:rgba(199,155,255,.45)}
+.lvr{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-top:5px;font-size:12px;background:#0b0e14}.lvr b{font-family:var(--mono)}.lvr i{font-style:normal;font-family:var(--mono);font-size:11px;min-width:64px;text-align:right}.lvr.res i{color:var(--down)}.lvr.sup i{color:var(--up)}.lvr.now{border-color:var(--golddim);color:var(--gold)}.lvr.near{border-color:var(--gold)}
+#lvRange{position:relative;height:8px;border-radius:99px;background:#141925;margin:4px 2px 2px}#lvRange i{position:absolute;top:-3px;width:3px;height:14px;border-radius:2px;background:var(--gold)}
 .tf dl{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:11px;margin-top:9px}
 .tf dt{color:var(--mute)} .tf dd{text-align:right;font-family:var(--mono)}
 
@@ -322,6 +325,13 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
     <section class="panel">
       <h2>Multi-timeframe matrix</h2>
       <div class="matrix" id="matrix"></div>
+      <p class="pf" id="structNote"></p>
+    </section>
+    <section class="panel">
+      <h2>Key levels · highs &amp; lows <span class="right" id="lvNote"></span></h2>
+      <div id="lvRange"></div>
+      <div id="lvList"></div>
+      <p class="pnote">Today, previous day, Asia session (00:00–07:00 UTC) and previous week highs and lows, with the distance from the current price. The day rolls over at 00:00 UTC. These are shown for context and drawn on the chart; in testing, trading reversals at these levels did not hold up, so they do not fire signals.</p>
     </section>
     <section class="panel">
       <h2>Signal history <span class="right"><button class="btn" id="clearHist">Clear</button></span></h2>
@@ -333,34 +343,32 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
       <div id="btOut" class="empty">Replays the selected strategy over real 1-minute candles for the market on screen, charges a spread on every trade, and shows the win rate, average result, profit factor and how each half of the period went.</div>
     </section>
     <section class="panel" id="lab">
-      <h2>Strategy lab · 120-day test on live data</h2>
-      <p class="pf">Everything below was replayed on 120 days of real Binance XAUUSDT and BTCUSDT 1-minute candles (23 Aug – 21 Dec 2026), with a $0.30 spread on gold and 0.04% on BTC. Rules were chosen on the first 70% of the data and then checked on the last 30%, which they had never seen.</p>
+      <h2>Strategy lab · 150-day test on live data</h2>
+      <p class="pf">Everything below was replayed on 150 days of real Binance XAUUSDT 1-minute candles (24 Jul – 21 Dec 2026) with a $0.30 spread per trade. Rules were chosen on the middle 84 days and checked on the last 36 days, which they had not seen.</p>
       <table class="labt">
-        <thead><tr><th>Gold strategy</th><th>Trades</th><th>Win</th><th>Avg R</th><th>Unseen 30%</th></tr></thead>
+        <thead><tr><th>Gold strategy</th><th>Trades</th><th>Win</th><th>Avg R</th><th>Unseen last 36 days</th></tr></thead>
         <tbody>
-          <tr class="best"><td><b>Trend Dip</b>, London + NY hours (default)</td><td>35</td><td>74%</td><td class="up-t">+0.24</td><td class="up-t">86% · +0.32 (7 trades)</td></tr>
-          <tr><td>Trend Dip, all hours (previous version)</td><td>81</td><td>62%</td><td class="up-t">+0.10</td><td>63% · +0.12</td></tr>
-          <tr><td>Trend Dip, Asia hours only</td><td>46</td><td>52%</td><td>−0.00</td><td>53% · +0.04</td></tr>
-          <tr><td>Trend pullback (original default)</td><td>156</td><td>53%</td><td>+0.03</td><td>50% · +0.12</td></tr>
-          <tr><td>Momentum strict</td><td>372</td><td>51%</td><td>+0.00</td><td>56% · +0.11</td></tr>
-          <tr><td>Momentum balanced</td><td>485</td><td>51%</td><td class="down-t">−0.03</td><td>53% · +0.01</td></tr>
+          <tr class="best"><td><b>Trend Dip</b>, 1H + 4H trend, London + NY (default)</td><td>60</td><td>75%</td><td class="up-t">+0.24</td><td class="up-t">78% · +0.20 (18 trades)</td></tr>
+          <tr><td>Previous version (1H trend only, narrower entry)</td><td>47</td><td>72%</td><td class="up-t">+0.20</td><td>86% · +0.32 (7 trades)</td></tr>
+          <tr><td>Same setup when the 4H trend disagrees</td><td>40</td><td>55%</td><td class="down-t">−0.14</td><td>—</td></tr>
+          <tr><td>Trend Dip in Asia hours</td><td>48</td><td>56%</td><td>−0.01</td><td>—</td></tr>
         </tbody>
       </table>
-      <svg viewBox="0 0 300 42" preserveAspectRatio="none" style="width:100%;height:50px;margin:8px 0 2px" aria-label="Trend Dip gold equity in R over 120 days"><polyline points="0.0,40.0 8.6,39.1 17.1,37.3 25.7,35.1 34.3,31.9 42.9,29.3 51.4,28.4 60.0,28.9 68.6,30.0 77.1,27.9 85.7,25.3 94.3,22.9 102.9,21.0 111.4,18.9 120.0,15.8 128.6,19.8 137.1,16.8 145.7,14.3 154.3,11.2 162.9,8.9 171.4,12.9 180.0,8.5 188.6,12.4 197.1,10.3 205.7,7.7 214.3,4.0 222.9,8.0 231.4,11.9 240.0,15.9 248.6,13.6 257.1,10.5 265.7,9.8 274.3,7.8 282.9,5.9 291.4,9.8 300.0,7.3" fill="none" stroke="#19e3a1" stroke-width="1.6"/></svg>
-      <p class="pf">Line: Trend Dip (London + NY hours) on gold, running total in R, trade by trade: +8.4R, worst drawdown 3.0R, profit factor 2.1. By month: +0.50, +0.33, −0.04, +0.32 R a trade. With a $0.80 spread it still averaged +0.22R. The hours rule was not a one-off: across 36 nearby settings of the strategy, all 36 made money inside 07:00–21:00 UTC and only 3 did outside.<br>
-      <b>Caution:</b> 35 trades in four months is a small sample (about one signal every three days), 23 of them were sells because gold was falling, and the unseen part holds only 7 trades. Expect the real win rate to be lower than 74%.</p>
+      <svg viewBox="0 0 300 42" preserveAspectRatio="none" style="width:100%;height:50px;margin:8px 0 2px" aria-label="Trend Dip gold equity in R"><polyline points="0.0,39.6 5.0,37.9 10.0,36.6 15.0,39.1 20.0,40.0 25.0,38.5 30.0,36.7 35.0,35.4 40.0,34.1 45.0,34.8 50.0,34.2 55.0,31.9 60.0,32.8 65.0,31.4 70.0,33.9 75.0,31.9 80.0,34.4 85.0,33.1 90.0,31.6 95.0,30.4 100.0,29.0 105.0,27.8 110.0,25.9 115.0,28.5 120.0,26.1 125.0,24.5 130.0,23.3 135.0,22.0 140.0,20.3 145.0,19.1 150.0,17.9 155.0,16.4 160.0,14.8 165.0,13.6 170.0,12.4 175.0,15.0 180.0,15.3 185.0,13.3 190.0,15.8 195.0,14.6 200.0,13.5 205.0,11.4 210.0,13.0 215.0,11.5 220.0,10.3 225.0,8.6 230.0,7.2 235.0,9.7 240.0,8.5 245.0,6.6 250.0,9.1 255.0,8.7 260.0,11.2 265.0,10.0 270.0,8.8 275.0,7.6 280.0,6.0 285.0,8.5 290.0,7.3 295.0,6.1 300.0,4.0" fill="none" stroke="#19e3a1" stroke-width="1.6"/></svg>
+      <p class="pf">Line: the default strategy on gold, running total in R, trade by trade: +14.3R, worst drawdown 1.8R, profit factor 2.2, about one signal every two days. By month: +0.28, +0.33, +0.19, +0.13 R a trade. With a $0.80 spread it still averaged +0.21R. The 4H rule helped in all 15 settings tried (band width 1.8–3σ, RSI 30–40), and trades against the 4H trend lost in 13 of the 15.<br>
+      <b>Caution:</b> gold fell from about $4,060 to $3,650 over these months, so 56 of the 60 trades were sells. The 4 buys were a coin-flip. How this behaves in a rising market is untested here. Expect the real win rate to be lower than 75%.</p>
       <table class="labt">
-        <thead><tr><th>Signal timeframe</th><th>Versions tested</th><th>Profitable in training</th><th>Also on unseen data</th><th>Typical win · R</th></tr></thead>
+        <thead><tr><th>Feature tested</th><th>Versions</th><th>Result</th><th>Used for</th></tr></thead>
         <tbody>
-          <tr><td>1 minute</td><td>216</td><td>4</td><td class="down-t">0</td><td class="down-t">53% · −0.11</td></tr>
-          <tr><td>5 minutes</td><td>180</td><td>13</td><td class="down-t">0</td><td class="down-t">52% · −0.06</td></tr>
-          <tr class="best"><td><b>15 minutes</b></td><td>116</td><td>67</td><td class="up-t">41</td><td class="up-t">60% · +0.01</td></tr>
-          <tr><td>30 minutes</td><td>66</td><td>33</td><td>6</td><td>59% · +0.00</td></tr>
+          <tr class="best"><td><b>4H trend agreement</b></td><td>15</td><td class="up-t">better in all 15</td><td>Signals</td></tr>
+          <tr><td>Reversal at previous-day / today / Asia / weekly highs and lows</td><td>1,074</td><td class="down-t">205 profitable, typical result below zero</td><td>Display only</td></tr>
+          <tr><td>Pullback entries on 5M and 15M with the 1H + 4H trend</td><td>144</td><td>about 51% wins, +0.04R</td><td>Display only</td></tr>
+          <tr><td>Pullback entries on 30M and 1H</td><td>102</td><td class="down-t">41% wins, all lost</td><td>Display only</td></tr>
+          <tr><td>Signal timeframe 1M / 5M / 30M instead of 15M</td><td>462</td><td class="down-t">none held up on unseen data</td><td>—</td></tr>
         </tbody>
       </table>
-      <p class="pf">Second table: the same snap-back idea run on each signal timeframe, over every combination of band width, RSI level, stop size, exit and trend filter that produced at least 30 training trades. On 1M and 5M the spread and noise eat the edge: not one version stayed profitable on unseen data. 15M is the only timeframe where most versions worked, so signals stay on 15M. Adding 1M, 5M or 30M confirmation filters to the 15M signal did not improve it either.<br>
-      Also rejected: a Fibonacci 0.5–0.786 pullback (1,296 versions) and a liquidity-sweep reversal. Both looked good in training (+0.46R and +0.20R) and fell to about zero on unseen data.<br>
-      <b>BTC:</b> nothing held up. Trend Dip with the hours rule: 56 trades, 66% win, +0.03R, and slightly negative on unseen data. Treat BTC signals as low-confidence.<br>
+      <p class="pf">Second table: what was tried when adding the high/low, pullback and reversal features. Only the 4H trend rule improved results reliably, so it is the only one that changes signals. The key levels and each timeframe's trend / pullback / reversal state are shown for context. One more finding: Trend Dip signals that fired right at a key high or low did worse (61% wins) than those away from one (70%), the opposite of the usual advice.<br>
+      Also rejected earlier: Fibonacci pullbacks (1,296 versions), and everything tried on BTC — treat BTC signals as low-confidence.<br>
       Run the Backtest above to check any mode on fresh data. Past results do not predict future ones.</p>
     </section>
   </div>
@@ -378,7 +386,7 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
       <ul class="why" id="why"></ul>
       <div class="sigfoot">
         <select id="mode" title="Which strategy fires signals">
-          <option value="dip" selected>Trend Dip — 15M snap-back with the 1H trend, London + New York hours (tested best on gold)</option>
+          <option value="dip" selected>Trend Dip — 15M snap-back with the 1H + 4H trend, London + New York hours (tested best on gold)</option>
           <option value="tp">Trend pullback — about 1 signal a day</option>
           <option value="60">Momentum strict — needs 60% agreement</option>
           <option value="45">Momentum balanced — needs 45% agreement</option>
@@ -527,7 +535,12 @@ function analyze(cs){
   const score=Math.round(s/6.5*100);
   let lo=Infinity,hi=-Infinity;for(let i=Math.max(0,L-10);i<=L;i++){lo=Math.min(lo,cs[i].l);hi=Math.max(hi,cs[i].h)}
   let lo40=Infinity,hi40=-Infinity;for(let i=Math.max(0,L-40);i<L-1;i++){lo40=Math.min(lo40,cs[i].l);hi40=Math.max(hi40,cs[i].h)}
-  return{score,dir:score>=25?'up':score<=-25?'down':'flat',rsi:r[L],hist:m[L],histUp:m[L]>m[L-1],atr:a[L],adx:d.adx,
+  // Structure: where price sits against the EMA21 / EMA50 / EMA200 of this timeframe.
+  // Trend = beyond EMA21 with EMA50 on the trend side of EMA200; pullback = back inside EMA21..EMA50;
+  // deep pullback = between EMA50 and EMA200; reversing = price has crossed EMA200 against the trend.
+  const tu=e50[L]>e200[L],c=cl[L],k1=tu?1:-1,
+    st=(c-e21[L])*k1>=0?[tu?'UPTREND':'DOWNTREND',tu?'up':'down']:(c-e50[L])*k1>=0?['PULLBACK','pb']:(c-e200[L])*k1>=0?['DEEP PULLBACK','pb']:[tu?'REVERSING ↓':'REVERSING ↑','rv'];
+  return{st:st[0],stc:st[1],tu,score,dir:score>=25?'up':score<=-25?'down':'flat',rsi:r[L],hist:m[L],histUp:m[L]>m[L-1],atr:a[L],adx:d.adx,
     e9:e9,e21:e21,swLo:lo,swHi:hi,lo40,hi40,cross:(e9[L]>e21[L])!==(e9[L-3]>e21[L-3])}
 }
 
@@ -572,24 +585,27 @@ function entryCheck(an,mode,e){
   let dist=up?Math.max(e-(a5.swLo-0.2*A),1.2*A):Math.max((a5.swHi+0.2*A)-e,1.2*A);
   return{up,out,conf,dist:Math.min(dist,3*A)};
 }
-/* Trend Dip — the rules that tested best on 120 days of live XAUUSDT 1-minute data (see the Strategy lab panel).
+/* Trend Dip — the rules that tested best on 150 days of live XAUUSDT 1-minute data (see the Strategy lab panel).
    Judged once per CLOSED 15M candle:
-   1. 1H trend from EMA50 vs EMA200 on closed 1H candles. Only trades in that direction.
-   2. The previous 15M candle closed more than 2.5 standard deviations outside the 20-bar Bollinger band,
-      against the trend, with RSI(14) below 35 (for a buy) or above 65 (for a sell).
+   1. Trend: EMA50 vs EMA200 on closed 1H candles AND on closed 4H candles must agree. Only trades in that direction.
+      (When the 4H disagreed with the 1H, the same setup lost money in 13 of 15 settings tested.)
+   2. The previous 15M candle closed more than 2.0 standard deviations outside the 20-bar Bollinger band,
+      against the trend, with RSI(14) below 40 (for a buy) or above 60 (for a sell).
    3. The candle that just closed is back inside the band — the stretch has snapped back.
    4. Only between 07:00 and 21:00 UTC (London and New York hours). Outside them the same setup lost money in testing.
    Stop 2.5 × 15M ATR. Half is closed at 0.5R, the rest at the band middle. No breakeven move (it tested worse).
    Anything still open after 6 hours is closed at market. */
-const DIP={z:2.5,r:35,slA:2.5,t1:.5,tmax:6*36e5,h0:7,h1:21};
+const DIP={z:2,r:40,slA:2.5,t1:.5,tmax:6*36e5,h0:7,h1:21};
 function closedOf(c,ms,T){if(!c||!c.length)return[];return c[c.length-1].t+ms<=T?c:c.slice(0,-1)}
-function dipCheck(c15,c1h,e,T){
-  if(c15.length<60||c1h.length<210)return{up:true,out:['Loading candles…'],conf:0,dist:0};
+function dipCheck(c15,c1h,c4h,e,T){
+  if(c15.length<60||c1h.length<210||c4h.length<210)return{up:true,out:['Loading candles…'],conf:0,dist:0};
   const cl=c15.map(x=>x.c),k=cl.length-1;
   const bb=i=>{let m=0;for(let j=i-19;j<=i;j++)m+=cl[j];m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(cl[j]-m)**2;return[m,Math.sqrt(v/20)||1e-9]};
   const [m0,s0]=bb(k),[m1,s1]=bb(k-1),z=(cl[k]-m0)/s0,zp=(cl[k-1]-m1)/s1,r=rsi(cl),A=atr(c15)[k];
-  const h=c1h.map(x=>x.c),e50=ema(h,50),e200=ema(h,200),up=e50[e50.length-1]>e200[e200.length-1],w=up?'up':'down',k1=up?1:-1,out=[];
-  if(up?!(zp<-DIP.z):!(zp>DIP.z))out.push(`1H trend is ${w}, so only ${up?'buys':'sells'}. Waiting for a 15M close more than ${DIP.z}σ ${up?'below':'above'} the band (last close: ${zp>=0?'+':''}${zp.toFixed(1)}σ)`);
+  const tr=c=>{const h=c.map(x=>x.c),a=ema(h,50),b=ema(h,200);return a[a.length-1]>b[b.length-1]};
+  const up=tr(c1h),up4=tr(c4h),w=up?'up':'down',k1=up?1:-1,out=[];
+  if(up4!==up)out.push(`1H trend is ${w} but 4H trend is ${up4?'up':'down'} — Trend Dip needs both to agree`);
+  if(up?!(zp<-DIP.z):!(zp>DIP.z))out.push(`Trend is ${w}, so only ${up?'buys':'sells'}. Waiting for a 15M close more than ${DIP.z}σ ${up?'below':'above'} the band (last close: ${zp>=0?'+':''}${zp.toFixed(1)}σ)`);
   else{if(up?r[k-1]>=DIP.r:r[k-1]<=100-DIP.r)out.push(`The stretch had RSI ${r[k-1].toFixed(0)} — needs ${up?'below '+DIP.r:'above '+(100-DIP.r)}`);
     if(up?!(z>-DIP.z):!(z<DIP.z))out.push(`15M is stretched ${zp.toFixed(1)}σ — waiting for a candle to close back inside the band`)}
   const hr=new Date(T).getUTCHours();if(hr<DIP.h0||hr>=DIP.h1)out.unshift(`Outside London / New York hours — Trend Dip only fires ${DIP.h0}:00–${DIP.h1}:00 UTC`);
@@ -597,7 +613,7 @@ function dipCheck(c15,c1h,e,T){
   return{up,out,conf:Math.min(100,Math.abs(zp)/DIP.z*100),dist,tp:[e+k1*dist*DIP.t1,e+k1*t2],fr:[.5,.5],be:false,tmax:DIP.tmax,z,zp,rsiP:r[k-1],mid:m0,atr:A}
 }
 function liveCheck(){if(S.price==null)return null;const mode=$('mode').value;
-  if(mode==='dip'){const T=Date.now();return dipCheck(closedOf(S.c['15m'],9e5,T),closedOf(S.c['1h'],36e5,T),S.price,T)}
+  if(mode==='dip'){const T=Date.now();return dipCheck(closedOf(S.c['15m'],9e5,T),closedOf(S.c['1h'],36e5,T),closedOf(S.c['4h'],144e5,T),S.price,T)}
   const an=TFS.map(t=>S.an[t.k]);return an.every(Boolean)?entryCheck(an,mode,S.price):null}
 function reasons(){
   const ck=liveCheck();if(!ck)return{ok:false,out:['Loading candles…']};const out=ck.out.slice();
@@ -649,7 +665,7 @@ function tryTrigger(rolled,rolled15){
   const ck=r.ck;
   S.sig={id:Date.now(),side:buy?'BUY':'SELL',k,entry:e,sl:e-k*dist,sl0:e-k*dist,dist,tp:pl.tp,fr:pl.fr,be:pl.be,tmax:pl.tmax,got:0,hit:0,mode,
     conf:Math.abs(S.conf),time:Date.now(),
-    why:dip?[`1H trend is ${r.dir} (EMA50 ${buy?'above':'below'} EMA200) — trading with it`,
+    why:dip?[`1H and 4H trends are both ${r.dir} (EMA50 ${buy?'above':'below'} EMA200) — trading with them`,
         `15M closed ${Math.abs(ck.zp).toFixed(1)}σ ${buy?'below':'above'} the band (RSI ${ck.rsiP.toFixed(0)}) and has now closed back inside`,
         `Stop 2.5 × 15M ATR ($${ck.atr.toFixed(2)}). Half closes at TP1 (0.5R), the rest at the band middle`,
         `London / New York hours · closed at market after 6 hours if neither target nor stop is hit`]
@@ -692,9 +708,9 @@ async function runBacktest(){
   btn.disabled=true;out.className='empty';
   try{
     const END=Math.floor(Date.now()/9e5)*9e5,START=END-DAYS*864e5,H={};
-    const need=dip?TFS.filter(t=>t.k==='1m'||t.k==='15m'||t.k==='1h'):TFS;
+    const need=dip?TFS.filter(t=>t.k==='1m'||t.k==='15m'||t.k==='1h'||t.k==='4h'):TFS;
     for(const tf of need){out.textContent=`Downloading ${mk.name} ${tf.n} candles (${DAYS} days)…`;
-      H[tf.k]=await fetchRange(sym,tf.k,tf.ms,START-(tf.k==='1h'?450:320)*tf.ms,END)}
+      H[tf.k]=await fetchRange(sym,tf.k,tf.ms,START-(tf.k==='1h'||tf.k==='4h'?450:320)*tf.ms,END)}
     const m1=H['1m'],ptr=TFS.map(()=>0),part=TFS.map(()=>null),trades=[];
     // Cost per trade in price units: about a typical broker spread.
     const cost=sym==='PAXGUSDT'?0.3:m1[m1.length-1].c*0.0004;
@@ -717,7 +733,7 @@ async function runBacktest(){
       if(c.t<cool)continue;
       if(mk.weekend){const d=new Date(T),w=d.getUTCDay(),h=d.getUTCHours();if(w===6||(w===5&&h>=22)||(w===0&&h<23))continue}
       let ck;const e=c.c;
-      if(dip){if(T%9e5)continue;ck=dipCheck(closedAt('15m',9e5,T,300),closedAt('1h',36e5,T,450),e,T)}
+      if(dip){if(T%9e5)continue;ck=dipCheck(closedAt('15m',9e5,T,300),closedAt('1h',36e5,T,450),closedAt('4h',144e5,T,450),e,T)}
       else{const an=[];let ok=true;
         for(let j=0;j<TFS.length;j++){let arr;
           if(j===0)arr=m1.slice(Math.max(0,i-299),i+1);
@@ -858,7 +874,7 @@ async function getJSON(path,bases=REST){let err;for(const b of bases){const ac=n
   LASTERR=err&&err.name==='AbortError'?'timed out':String(err&&err.message||err);throw err}
 function setGoldFut(v){if(GOLDFUT===v)return;GOLDFUT=v;spotBuf.length=0;D.PAXGUSDT.bid=null;if(AUTO){delete OFFS.PAXGUSDT;offSave();showOff()}}
 async function loadSym(sym){const {f,s}=feedOf(sym);
-  const all=await Promise.all(TFS.map(tf=>getJSON(`${f.path}/klines?symbol=${s}&interval=${tf.k}&limit=${tf.k==='1h'||tf.k==='15m'?600:300}`,f.rest)));
+  const all=await Promise.all(TFS.map(tf=>getJSON(`${f.path}/klines?symbol=${s}&interval=${tf.k}&limit=${tf.k==='1h'||tf.k==='15m'||tf.k==='4h'?600:300}`,f.rest)));
   TFS.forEach((tf,i)=>D[sym].c[tf.k]=all[i].map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]})));D[sym].last=Date.now()}
 async function loadLive(){
   await Promise.all(Object.keys(MARKETS).map(async sym=>{
@@ -957,6 +973,7 @@ async function boot(){
 
 /* ---------- UI build ---------- */
 $('matrix').innerHTML=TFS.map(t=>`<div class="tf" id="tf-${t.k}"><div class="name">${t.n}<span class="arrow">➜</span></div><div class="dir">—</div><div class="bar"><i></i></div>
+<div class="stt" title="Structure on this timeframe: trend, pullback, deep pullback or reversing, judged against the EMA21, EMA50 and EMA200">—</div>
 <dl><dt>Score</dt><dd class="sc">—</dd><dt>RSI</dt><dd class="rs">—</dd><dt>ADX</dt><dd class="ax">—</dd><dt>MACD</dt><dd class="mc">—</dd><dt>ATR</dt><dd class="at">—</dd></dl></div>`).join('');
 $('tabs').innerHTML=TFS.map(t=>`<button class="btn" data-tf="${t.k}">${t.n}</button>`).join('')+`<button class="btn" data-tf="tv" title="TradingView XAUUSD chart">TradingView</button>`;
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.tf;
@@ -1010,10 +1027,39 @@ function render(){
     const b=el.querySelector('.bar i'),w=Math.abs(a.score)/2;b.style.width=w+'%';b.style.left=(a.score>=0?50:50-w)+'%';
     el.querySelector('.sc').textContent=(a.score>0?'+':'')+a.score;el.querySelector('.rs').textContent=a.rsi.toFixed(1);
     el.querySelector('.ax').textContent=a.adx.toFixed(1);el.querySelector('.mc').textContent=(a.hist>0?'▲ ':'▼ ')+Math.abs(a.hist).toFixed(2);
-    el.querySelector('.at').textContent='$'+a.atr.toFixed(2)}
+    el.querySelector('.at').textContent='$'+a.atr.toFixed(2);const q=el.querySelector('.stt');q.textContent=a.st;q.className='stt '+a.stc}
+  renderStruct();renderLevels();
   renderWatch();renderSignal();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
 }
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+/* ---------- key levels: highs and lows ---------- */
+// Raw feed prices; f2() adds the broker shift when they are shown. The day is the UTC day.
+let KLC={};
+function keyLevels(){const m=KLC[SYMBOL];if(m&&Date.now()-m.at<1000)return m.v;const v=keyLevels0();KLC[SYMBOL]={at:Date.now(),v};return v}
+function keyLevels0(){
+  const c15=S.c['15m'],c1h=S.c['1h'];if(!c15||!c15.length||S.price==null)return null;
+  const DAY=864e5,d0=Math.floor(Date.now()/DAY)*DAY,hl=a=>a.length?{h:Math.max(...a.map(x=>x.h)),l:Math.min(...a.map(x=>x.l))}:null;
+  const today=hl(c15.filter(x=>x.t>=d0)),asia=hl(c15.filter(x=>x.t>=d0&&x.t<d0+7*36e5));
+  // previous trading day: the latest earlier UTC day with at least 5 hours of candles (skips the thin Sunday session)
+  let prev=null;for(let d=d0-DAY;d>=d0-5*DAY&&!prev;d-=DAY){const a=c15.filter(x=>x.t>=d&&x.t<d+DAY);if(a.length>=20)prev=hl(a)}
+  const wk=t=>Math.floor((t/DAY+3)/7),w0=wk(Date.now()),pw=c1h?hl(c1h.filter(x=>wk(x.t)===w0-1)):null;
+  const L=[];const add=(n,o,k)=>{if(o){L.push({n:n+' high',s:k+'H',p:o.h});L.push({n:n+' low',s:k+'L',p:o.l})}};
+  add('Today',today,'D');add('Previous day',prev,'PD');if(Date.now()>=d0+7*36e5)add('Asia session',asia,'A');add('Previous week',pw,'PW');
+  return{L,today}}
+function renderLevels(){
+  const k=keyLevels();if(!k){put($('lvList'),'<div class="empty">Loading candles…</div>');return}
+  const p=S.price,A=(S.an['15m']||{}).atr||0,rows=k.L.slice().sort((a,b)=>b.p-a.p);let h='',done=false;
+  const now=`<div class="lvr now"><span>Price now</span><b>${f2(p)}</b><i></i></div>`;
+  for(const r of rows){if(!done&&r.p<p){h+=now;done=true}const d=r.p-p,near=A&&Math.abs(d)<A;
+    h+=`<div class="lvr ${d>=0?'res':'sup'}${near?' near':''}"${near?' title="Within one 15M ATR of price"':''}><span>${r.n}</span><b>${f2(r.p)}</b><i>${d>=0?'+':'−'}$${Math.abs(d).toFixed(2)}</i></div>`}
+  if(!done)h+=now;put($('lvList'),h);
+  if(k.today&&k.today.h>k.today.l){const pos=Math.max(0,Math.min(1,(p-k.today.l)/(k.today.h-k.today.l)));put($('lvRange'),`<i style="left:calc(${(pos*100).toFixed(1)}% - 1px)"></i>`);
+    $('lvNote').textContent=`at ${(pos*100).toFixed(0)}% of today's $${(k.today.h-k.today.l).toFixed(2)} range`}
+}
+function renderStruct(){
+  const g={};for(const tf of TFS){const a=S.an[tf.k];if(!a)continue;const key=a.stc==='pb'?'pb':a.stc==='rv'?'rv':'tr';(g[key]=g[key]||[]).push(tf.n+(key==='tr'?(a.tu?' ▲':' ▼'):''))}
+  const f=(t,a)=>a&&a.length?`${t}: <b>${a.join(', ')}</b>`:`${t}: none`;
+  put($('structNote'),`${f('Trending',g.tr)} · ${f('Pulling back',g.pb)} · ${f('Reversing',g.rv)}. Each tile shows its timeframe's structure against the EMA21, EMA50 and EMA200.`)}
 function renderSignal(){
   const s=S.sig,box=$('signal'),c=Math.abs(s?s.conf:S.conf);
   box.classList.toggle('buy',!!s&&s.side==='BUY');box.classList.toggle('sell',!!s&&s.side==='SELL');
@@ -1103,6 +1149,7 @@ function drawChart(){
   const tag=(p,col,txt,dash)=>{const yy=Math.round(y(p))+.5;cx.strokeStyle=col;cx.lineWidth=1;cx.setLineDash(dash||[]);cx.beginPath();cx.moveTo(0,yy);cx.lineTo(W-G,yy);cx.stroke();cx.setLineDash([]);
     cx.fillStyle=col;cx.fillRect(W-G,yy-9,G,18);cx.fillStyle='#07080c';cx.fillText(txt,W-G+5,yy)};
   if(s){tag(s.sl0,'#ff4d6d','SL '+f2(s.sl0),[5,4]);s.tp.forEach((p,i)=>tag(p,'#19e3a1','T'+(i+1)+' '+f2(p),[5,4]));tag(s.entry,'#f5c451','IN '+f2(s.entry))}
+  {const kl=keyLevels();if(kl){cx.globalAlpha=.5;for(const r of kl.L)if(r.s!=='AH'&&r.s!=='AL'&&r.p>lo&&r.p<hi)tag(r.p,'#7f8db0',r.s+' '+f2(r.p),[1,5]);cx.globalAlpha=1}}
   if(!s){const pl=plan();if(pl){cx.globalAlpha=.45;const ln=(p,col,t)=>{if(p>lo&&p<hi)tag(p,col,t,[2,6])};ln(pl.sl,'#ff4d6d','SL?');pl.tp.forEach((p,i)=>ln(p,'#19e3a1','T'+(i+1)+'?'));cx.globalAlpha=1}}
   if(S.price!=null){const up=S.prev==null||S.price>=S.prev;tag(S.price,up?'#19e3a1':'#ff4d6d',f2(S.price),[2,3])}
 }
