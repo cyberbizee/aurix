@@ -1562,7 +1562,9 @@ $('sound').onclick=()=>{S.sound=!S.sound;$('sound').classList.toggle('on',S.soun
 document.addEventListener('click',e=>{const b=e.target.closest('button,.tab,.wt');if(!b)return;FX.tap(e.clientX,e.clientY);if(!['sound','testAlert','closeSig'].includes(b.id))sfx('tap')});
 $('closeSig').onclick=()=>closeSignal('Manual');
 try{const m=localStorage.getItem('aurix_mode2');if(m&&[...$('mode').options].some(o=>o.value===m))$('mode').value=m}catch(e){}
-$('mode').addEventListener('change',()=>{try{localStorage.setItem('aurix_mode2',$('mode').value)}catch(e){}S.dirty=true});
+$('mode').addEventListener('change',()=>{try{localStorage.setItem('aurix_mode2',$('mode').value)}catch(e){}S.dirty=true;$('mode').blur()});
+// scrolling the page with the pointer over a focused dropdown must not silently change its value
+document.querySelectorAll('select').forEach(el=>el.addEventListener('wheel',e=>{if(document.activeElement===el){e.preventDefault();el.blur();window.scrollBy(0,e.deltaY)}},{passive:false}));
 $('testAlert').onclick=()=>{const m=S.sound;S.sound=true;sfx('buy');S.sound=m;FX.signal(true,$('signal'),'▲ TEST ALERT');
   if(window.AurixNative)try{AurixNative.signal('AURIX test alert','Sound, vibration and notifications are working.')}catch(e){}};
 $('btRun').onclick=runBacktest;
@@ -1697,7 +1699,7 @@ function drawChart(){
   const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
   if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
-  const G=W<520?80:94,T=14,B=22,TAGS=[],GRID=[];let PR=2;const n=Math.min(cs.length,Math.max(30,Math.floor((W-G)/9))),st=cs.length-n,bw=(W-G)/n;
+  const G=W<520?80:94,T=14,B=22,TAGS=[],GRID=[],ZL=[];let PR=2;const n=Math.min(cs.length,Math.max(30,Math.floor((W-G)/9))),st=cs.length-n,bw=(W-G)/n;
   let lo=Infinity,hi=-Infinity;for(let i=st;i<cs.length;i++){lo=Math.min(lo,cs[i].l);hi=Math.max(hi,cs[i].h)}
   const s=S.sig;if(s){lo=Math.min(lo,s.sl0,...s.tp);hi=Math.max(hi,s.sl0,...s.tp)}
   const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;const y=p=>T+(hi-p)/(hi-lo)*(H-T-B),x=i=>(i-st+.5)*bw;
@@ -1730,7 +1732,7 @@ function drawChart(){
         cx.setLineDash([2,4]);for(const f of [r.fu,r.fl]){cx.beginPath();cx.moveTo(x(b),y(f(b)));cx.lineTo(x(pe),y(f(pe)));cx.stroke()}cx.setLineDash([]);cx.lineWidth=1}}
     if(fz&&fz.P){const q=fz.P,xa=Math.max(0,x(Math.max(st,q.bb))-bw/2),act=q.active?1:.35;
       for(const z of [[q.pb,'41,98,255','Pullback 0.5–0.618'],[q.r1,'245,124,0','Reversal 1 · 1.414–1.618'],[q.r2,'176,79,208','Reversal 2 · 2.0–2.272']]){const y1=y(z[0][1]),y2=y(z[0][0]);
-        cx.fillStyle=`rgba(${z[1]},${.16*act})`;cx.fillRect(xa,y1,W-G-xa,y2-y1);cx.strokeStyle=`rgba(${z[1]},${.7*act})`;cx.strokeRect(xa+.5,y1+.5,W-G-xa-1,y2-y1-1);cx.fillStyle=`rgba(${z[1]},${Math.max(act,.6)})`;cx.fillText(z[2],xa+6,y1-8>T+8?y1-8:y2+9)}
+        cx.fillStyle=`rgba(${z[1]},${.16*act})`;cx.fillRect(xa,y1,W-G-xa,y2-y1);cx.strokeStyle=`rgba(${z[1]},${.7*act})`;cx.strokeRect(xa+.5,y1+.5,W-G-xa-1,y2-y1-1);ZL.push([z[2],xa+4,y1-9>T+8?y1-9:y2+10,`rgb(${z[1]})`,Math.max(act,.75)])}
       if(q.ba>=st-200){cx.strokeStyle='rgba(180,188,205,.8)';cx.setLineDash([6,4]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x(q.ba),y(q.a));cx.lineTo(x(q.bb),y(q.b));cx.stroke();cx.setLineDash([]);cx.lineWidth=1;
         cx.fillStyle='#b4bccd';cx.fillText('A',x(q.ba)-3,y(q.a)+(q.dir===1?12:-12));cx.fillText('B',x(q.bb)-3,y(q.b)+(q.dir===1?-12:12))}
       const tr=fz.trade;if(tr){const xe=Math.max(0,x(Math.max(st,tr.bar))-bw/2);cx.fillStyle='rgba(255,77,109,.13)';cx.fillRect(xe,Math.min(y(tr.entry),y(tr.sl0)),W-G-xe,Math.abs(y(tr.sl0)-y(tr.entry)));
@@ -1740,6 +1742,8 @@ function drawChart(){
   {const fz=S.chartTf===FIBTF?fibLive():null;if(fz&&fz.P&&fz.P.active){const q=fz.P;cx.globalAlpha=.75;for(const r of [[q.pb,'#5b86ff','PB'],[q.r1,'#f59a3c','R1'],[q.r2,'#c77be6','R2']])for(const x of r[0])if(x>lo&&x<hi)tag(x,r[1],r[2]+' '+f2(x),[3,3]);cx.globalAlpha=1}}
   PR=0;{const kl=keyLevels();if(kl){cx.globalAlpha=.5;for(const r of kl.L)if(r.s!=='AH'&&r.s!=='AL'&&r.p>lo&&r.p<hi)tag(r.p,'#7f8db0',r.s+' '+f2(r.p),[1,5]);cx.globalAlpha=1}}
   if(!s){const pl=plan();if(pl){cx.globalAlpha=.45;const ln=(p,col,t)=>{if(p>lo&&p<hi)tag(p,col,t,[2,6])};ln(pl.sl,'#ff4d6d','SL?');pl.tp.forEach((p,i)=>ln(p,'#19e3a1','T'+(i+1)+'?'));cx.globalAlpha=1}}
+  // zone names on a dark plate so candles and lines never hide them
+  for(const z of ZL){if(z[2]>H-B-9||z[2]<T+8)continue;const w=cx.measureText(z[0]).width;cx.globalAlpha=.88;cx.fillStyle='#07080c';cx.fillRect(z[1]-3,z[2]-8,w+10,16);cx.globalAlpha=z[4];cx.strokeStyle=z[3];cx.strokeRect(z[1]-2.5,z[2]-7.5,w+9,15);cx.fillStyle=z[3];cx.fillText(z[0],z[1]+2,z[2]);cx.globalAlpha=1}
   PR=3;if(S.price!=null){const up=S.prev==null||S.price>=S.prev;tag(S.price,up?'#19e3a1':'#ff4d6d',f2(S.price),[2,3])}
   // price-scale labels: spread apart so none overlap; minor levels give way to important ones
   {const h=17,top=T+8,bot=H-B-8;let L=TAGS.filter(t=>t.y>=T-2&&t.y<=H-B+2);
