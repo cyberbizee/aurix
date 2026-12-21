@@ -699,7 +699,7 @@ function snipe(){
     armed:agree&&hours&&stretched&&rOK,confirmNow:stretched&&!inZone}
 }
 function renderSniper(){
-  const box=$('sniper');if(!box)return;const q=snipe(),s=S.sig;
+  const box=$('sniper');if(!box)return;const q=snipe(),s=S.sig&&S.sig.mode==='dip'?S.sig:null;
   if(!q){put($('snRows'),'');return}
   const side=q.up?'BUY':'SELL',beyond=q.up?'below':'above',inside=q.up?'above':'below',p=S.price,$d=v=>'$'+Math.abs(v).toFixed(2);
   let st=1,name='HUNTING',sub;
@@ -713,6 +713,7 @@ function renderSniper(){
   else if(q.inZone){st=2;name='IN THE ZONE';sub=`Price is ${beyond} the pullback zone. It must CLOSE there at the candle end to arm the ${side}.`}
   else sub=`Trend is ${q.up?'up':'down'}: hunting a ${side}. Waiting for a ${q.up?'dip':'spike'} to ${f2(q.zone)}.`;
   box.className='panel s'+st+(s?(s.side==='BUY'?' buy':' sell'):'');
+  if($('mode').value!=='dip'&&!s)sub+=' The strategy selector is not on Trend Dip, so this entry will not fire a signal'+(S.sig?' (the running signal is from another strategy).':'.');
   $('snState').textContent=name;$('snSub').textContent=sub;
   put($('snSide'),`<span class="${q.up?'up-t':'down-t'}" style="font-weight:800;letter-spacing:.12em">${q.agree?side+' ONLY':'NO SIDE'}</span>`);
   const l=Math.max(0,q.left),mm=Math.floor(l/6e4),ss=Math.floor(l%6e4/1e3);$('snClock').textContent=mm+':'+String(ss).padStart(2,'0');
