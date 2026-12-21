@@ -387,6 +387,27 @@ table.cmd .g{color:var(--up)}table.cmd .r{color:var(--down)}table.cmd .m{color:v
 table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background:var(--up)}table.cmd td.side.SELL{background:var(--down)}table.cmd td.side.FLAT{background:#1a2030;color:var(--mute)}
 #cmdVerdict{font-size:12px;line-height:1.5;margin-top:9px;color:var(--text)}
 #cmdNote{font-size:11px;color:var(--mute);margin-top:7px;line-height:1.5}
+.plgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.plleg{font-size:11px;color:var(--mute)}
+.pltile{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
+.pltile:hover,.pltile:focus-visible{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,196,81,.12)}
+.pltile.up{box-shadow:inset 0 2px 0 var(--up)}.pltile.down{box-shadow:inset 0 2px 0 var(--down)}.pltile.flat{box-shadow:inset 0 2px 0 var(--flat)}
+.pltile.on{border-color:var(--gold)}
+.plt{display:flex;align-items:center;gap:8px;font-size:11px}.plt b{font-family:var(--mono);font-size:14px;color:var(--text);letter-spacing:.06em}
+.plst{font-size:9px;letter-spacing:.12em;padding:2px 6px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.plst.up{color:var(--up);border-color:rgba(25,227,161,.4)}.plst.down{color:var(--down);border-color:rgba(255,77,109,.4)}.plst.pb{color:var(--gold);border-color:rgba(245,196,81,.4)}.plst.rv{color:#c77be6;border-color:rgba(199,123,230,.4)}
+.plcd{margin-left:auto;color:var(--mute);font-size:11px}
+.pltile canvas{display:block;width:100%;height:92px;margin:6px 0 4px}
+.plb{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--mute)}.plb .num{font-family:var(--mono)}
+.plrsi{flex:1;height:5px;border-radius:99px;background:linear-gradient(90deg,rgba(25,227,161,.35) 0 30%,#1a1f2b 30% 70%,rgba(255,77,109,.35) 70%);position:relative}.plrsi i{position:absolute;top:-3px;width:3px;height:11px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff;transform:translateX(-1px);transition:left .4s}
+.plrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.plbox{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:12px}
+.plh{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.plbig{font-family:var(--mono);font-size:26px;font-weight:700;line-height:1}.plbig small{font-size:12px;color:var(--mute);font-weight:400;margin-left:6px}
+.plbar{height:10px;border-radius:99px;background:#161b26;position:relative;margin:12px 0 6px;overflow:hidden}.plbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--up),var(--gold) 66%,var(--down));transition:width .5s}.plbar u{position:absolute;top:0;bottom:0;left:66.67%;width:1px;background:#fff;opacity:.6}
+.plkv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:12px;color:var(--mute)}.plkv b{font-family:var(--mono);color:var(--text);text-align:right}
+.plv{display:grid;grid-template-columns:34px 62px 1fr 54px;gap:8px;align-items:center;font-size:12px;padding:3px 0}.plv b{font-family:var(--mono)}.plv .num{font-family:var(--mono);color:var(--text)}
+.plv .tr{height:6px;border-radius:99px;background:#161b26;position:relative}.plv .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width .5s}
+.plv em{font-style:normal;font-size:10px;letter-spacing:.08em;text-align:right}
+#plHours{display:block;width:100%;height:150px}
+@media(max-width:760px){.plgrid{grid-template-columns:repeat(2,1fr)}.plrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -482,6 +503,16 @@ table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background
       <p class="pf">Second table: what was tried when adding the high/low, pullback and reversal features. Only the 4H trend rule and the trailing stop improved results reliably, so they are the only ones that change signals. Faster 1M and 5M scalping was tested again with every filter that works on 15M and still did not hold up: the moves are too small against the spread. The key levels and each timeframe's trend / pullback / reversal state are shown for context. One more finding: Trend Dip signals that fired right at a key high or low did worse (61% wins) than those away from one (70%), the opposite of the usual advice.<br>
       Also rejected earlier: Fibonacci pullbacks (1,296 versions), and everything tried on BTC — treat BTC signals as low-confidence.<br>
       Run the Backtest above to check any mode on fresh data. Past results do not predict future ones.</p>
+    </section>
+    <section class="panel" id="pulse">
+      <h2>Market pulse · all timeframes live <span class="right"><span class="plleg">tap a chart to open it</span></span></h2>
+      <div class="plgrid" id="plTiles"></div>
+      <div class="plrow">
+        <div class="plbox"><div class="plh">Today's range vs the average day</div><div id="plAdr" class="empty">Loading…</div></div>
+        <div class="plbox"><div class="plh">Volatility now vs its own history</div><div id="plVol" class="empty">Loading…</div></div>
+      </div>
+      <div class="plbox"><div class="plh">When this market moves · average 1H range by hour (UTC)</div><canvas id="plHours"></canvas><div id="plHoursNote" class="pf"></div></div>
+      <p class="pf">Everything here is read from the live candle feed and updates with every tick. It is context for timing and stop size, not a signal: it shows how far price usually travels and when, not which way it will go. Not financial advice.</p>
     </section>
   </div>
 
@@ -1605,9 +1636,55 @@ function render(){
     el.querySelector('.ax').textContent=a.adx.toFixed(1);el.querySelector('.mc').textContent=(a.hist>0?'▲ ':'▼ ')+Math.abs(a.hist).toFixed(2);
     el.querySelector('.at').textContent='$'+a.atr.toFixed(2);const q=el.querySelector('.stt');q.textContent=a.st;q.className='stt '+a.stc}
   renderStruct();renderLevels();
-  renderWatch();renderSignal();renderCmd();renderSniper();renderFib();renderIso();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
+  renderWatch();renderSignal();renderCmd();renderSniper();renderFib();renderIso();renderPulse();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
 }
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+// ── Market pulse: live mini charts for every timeframe, daily range, volatility, hour map ──
+const PLC={};let PLAT=0;
+function plWk(T){if(!MARKETS[SYMBOL].weekend)return false;const d=new Date(T),w=d.getUTCDay(),h=d.getUTCHours();return w===6||(w===5&&h>=22)||(w===0&&h<23)}
+function plStats(){const h1=S.c['1h'];if(!h1||h1.length<60)return null;const key=SYMBOL+h1[h1.length-1].t,m=PLC[SYMBOL];if(m&&m.key===key)return m;
+  const days={};for(const c of h1){if(plWk(c.t))continue;const d=Math.floor(c.t/864e5),o=days[d]||(days[d]={h:-Infinity,l:Infinity,n:0});o.h=Math.max(o.h,c.h);o.l=Math.min(o.l,c.l);o.n++}
+  const today=Math.floor(Date.now()/864e5),full=Object.keys(days).map(Number).filter(d=>d<today&&days[d].n>=18).sort((a,b)=>a-b).slice(-14),adr=full.length?full.reduce((q,d)=>q+days[d].h-days[d].l,0)/full.length:null;
+  const hrs=Array.from({length:24},()=>({r:0,u:0,n:0}));for(let i=0;i<h1.length-1;i++){const c=h1[i];if(plWk(c.t))continue;const o=hrs[new Date(c.t).getUTCHours()];o.r+=c.h-c.l;o.u+=c.c>=c.o?1:0;o.n++}
+  for(const o of hrs){o.avg=o.n?o.r/o.n:0;o.up=o.n?o.u/o.n:.5}
+  const vol={};for(const tf of TFS){const cs=S.c[tf.k];if(!cs||cs.length<60)continue;const a=atr(cs),L=a.length-1,cur=a[L];let b=0,n=0;for(let i=20;i<L;i++){n++;if(a[i]<=cur)b++}vol[tf.k]={cur,pct:n?b/n*100:50}}
+  return PLC[SYMBOL]={key,adr,nd:full.length,today:days[today]||null,hrs,vol}}
+function plMini(cvs,cs,a,dir){const dpr=window.devicePixelRatio||1,W=cvs.clientWidth,H=cvs.clientHeight;if(!W||!H)return;if(cvs.width!==Math.round(W*dpr)||cvs.height!==Math.round(H*dpr)){cvs.width=Math.round(W*dpr);cvs.height=Math.round(H*dpr)}
+  const g=cvs.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const n=Math.min(48,cs.length),st=cs.length-n,bw=(W-4)/n;let lo=Infinity,hi=-Infinity;for(let i=st;i<cs.length;i++){lo=Math.min(lo,cs[i].l);hi=Math.max(hi,cs[i].h)}
+  const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;const y=p=>(hi-p)/(hi-lo)*H,x=i=>2+(i-st+.5)*bw,col=dir==='up'?'25,227,161':dir==='down'?'255,77,109':'139,147,167';
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(${col},.22)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.moveTo(x(st),H);for(let i=st;i<cs.length;i++)g.lineTo(x(i),y(cs[i].c));g.lineTo(x(cs.length-1),H);g.closePath();g.fill();
+  for(let i=st;i<cs.length;i++){const c=cs[i],k=c.c>=c.o?'#19e3a1':'#ff4d6d',X=Math.round(x(i))+.5;g.strokeStyle=k;g.lineWidth=1;g.beginPath();g.moveTo(X,y(c.h));g.lineTo(X,y(c.l));g.stroke();g.fillStyle=k;const yo=y(c.o),yc=y(c.c);g.fillRect(x(i)-bw*.3,Math.min(yo,yc),bw*.6,Math.max(1,Math.abs(yc-yo)))}
+  if(a&&a.e21){g.strokeStyle='#5aa9ff';g.lineWidth=1.3;g.beginPath();let f=true;for(let i=st;i<cs.length&&i<a.e21.length;i++){f?g.moveTo(x(i),y(a.e21[i])):g.lineTo(x(i),y(a.e21[i]));f=false}g.stroke()}
+  const lp=cs[cs.length-1].c,yy=Math.round(y(lp))+.5;g.strokeStyle='rgba(245,196,81,.7)';g.setLineDash([2,3]);g.beginPath();g.moveTo(0,yy);g.lineTo(W,yy);g.stroke();g.setLineDash([]);g.fillStyle='#f5c451';g.beginPath();g.arc(x(cs.length-1),y(lp),2.6,0,7);g.fill()}
+function renderPulse(){const box=$('plTiles');if(!box)return;const now=Date.now();if(now-PLAT<240)return;PLAT=now;
+  if(!box._b){box._b=1;box.innerHTML=TFS.map(tf=>`<button class="pltile" data-tf="${tf.k}" title="Open the ${tf.n} chart"><div class="plt"><b>${tf.n}</b><span class="plst">…</span><span class="plcd num"></span></div><canvas></canvas><div class="plb"><span class="plchg num">—</span><span class="plrsi" title="RSI 0–100: left of the green band is oversold, right of the red band is overbought"><i style="left:50%"></i></span><span class="plr num">RSI —</span></div></button>`).join('');
+    box.addEventListener('click',e=>{const t=e.target.closest('.pltile');if(!t)return;const b=[...document.querySelectorAll('#tabs .btn')].find(q=>q.dataset.tf===t.dataset.tf);if(b){b.click();$('tabs').closest('.panel').scrollIntoView({behavior:CALM?'auto':'smooth',block:'start'})}})}
+  for(const tf of TFS){const cs=S.c[tf.k],a=S.an[tf.k],el=box.querySelector(`[data-tf="${tf.k}"]`);if(!cs||cs.length<10||!el)continue;const n=Math.min(48,cs.length),f=cs[cs.length-n].o,l=cs[cs.length-1].c,ch=(l-f)/f*100,dir=a?a.dir:'flat',left=tf.ms-now%tf.ms,mm=Math.floor(left/6e4),ss=Math.floor(left%6e4/1e3);
+    el.className='pltile '+dir+(S.view==='chart'&&S.chartTf===tf.k?' on':'');const st=el.querySelector('.plst');st.textContent=a?a.st:'…';st.className='plst '+(a?a.stc:'');
+    el.querySelector('.plcd').textContent=(mm>=60?Math.floor(mm/60)+'h '+String(mm%60).padStart(2,'0')+'m':mm+':'+String(ss).padStart(2,'0'));
+    const cg=el.querySelector('.plchg');cg.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';cg.className='plchg num '+(ch>=0?'up-t':'down-t');
+    if(a){el.querySelector('.plrsi i').style.left=Math.max(0,Math.min(100,a.rsi))+'%';el.querySelector('.plr').textContent='RSI '+a.rsi.toFixed(0)}
+    plMini(el.querySelector('canvas'),cs,a,dir)}
+  const d=plStats();if(!d)return;
+  // daily range
+  if(d.adr&&S.price!=null){const t=d.today,hi=Math.max(t?t.h:S.price,S.price),lo=Math.min(t?t.l:S.price,S.price),rg=hi-lo,use=rg/d.adr*100,word=use<50?'Plenty of room left':use<90?'Normal day so far':use<120?'Most of the usual move is done':'Stretched day — larger than usual';
+    put($('plAdr'),`<div class="plbig ${use>=120?'down-t':use>=90?'':'up-t'}">${use.toFixed(0)}%<small>of an average day used</small></div><div class="plbar" title="The white mark is 100% of the average day"><i style="width:${Math.min(100,use/1.5).toFixed(1)}%"></i><u></u></div>
+      <div class="plkv"><span>${word}</span><b></b><span>Today's range (UTC day)</span><b>$${rg.toFixed(2)}</b><span>Average day, last ${d.nd} sessions</span><b>$${d.adr.toFixed(2)}</b><span>Average-day reach above today's low</span><b class="up-t">${f2(lo+d.adr)}</b><span>Average-day reach below today's high</span><b class="down-t">${f2(hi-d.adr)}</b></div>`);$('plAdr').className=''}
+  // volatility
+  {let h='';for(const tf of TFS){const v=d.vol[tf.k];if(!v)continue;const p=v.pct,w=p<30?['QUIET','#5aa9ff']:p<70?['NORMAL','#8b93a7']:p<90?['ACTIVE','#f5c451']:['HOT','#ff4d6d'];
+      h+=`<div class="plv"><b>${tf.n}</b><span class="num">$${v.cur.toFixed(2)}</span><span class="tr" title="Higher than ${p.toFixed(0)}% of recent readings"><i style="width:${Math.max(3,p).toFixed(0)}%;background:${w[1]}"></i></span><em style="color:${w[1]}">${w[0]}</em></div>`}
+    put($('plVol'),h+`<div class="pf" style="padding-top:6px">Dollar figure = typical candle size (ATR 14). The bar ranks it against the candles loaded for that timeframe.</div>`);$('plVol').className=''}
+  // hour map
+  {const cvs=$('plHours'),dpr=window.devicePixelRatio||1,W=cvs.clientWidth,H=cvs.clientHeight;if(W&&H){if(cvs.width!==Math.round(W*dpr)||cvs.height!==Math.round(H*dpr)){cvs.width=Math.round(W*dpr);cvs.height=Math.round(H*dpr)}
+    const g=cvs.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const T=16,B=20,mx=Math.max(...d.hrs.map(o=>o.avg))||1,bw=W/24,hr=new Date().getUTCHours();g.font='10px '+getComputedStyle(document.body).getPropertyValue('--mono');g.textBaseline='middle';
+    g.fillStyle='rgba(245,196,81,.06)';g.fillRect(DIP.h0*bw,0,(DIP.h1-DIP.h0)*bw,H-B);g.fillStyle='rgba(245,196,81,.75)';g.textAlign='left';g.fillText('TREND DIP HOURS',DIP.h0*bw+5,7);
+    d.hrs.forEach((o,i)=>{const bh=o.avg/mx*(H-T-B),X=i*bw+2,Y=H-B-bh,c=o.up>=.56?'25,227,161':o.up<=.44?'255,77,109':'139,147,167',gr=g.createLinearGradient(0,Y,0,H-B);gr.addColorStop(0,`rgba(${c},${i===hr?1:.8})`);gr.addColorStop(1,`rgba(${c},.12)`);g.fillStyle=gr;g.beginPath();g.roundRect?g.roundRect(X,Y,bw-4,bh,[3,3,0,0]):g.rect(X,Y,bw-4,bh);g.fill();
+      if(i===hr){g.strokeStyle='#f5c451';g.lineWidth=1.5;g.strokeRect(X-1,Y-1,bw-2,bh+1);g.fillStyle='#f5c451';g.textAlign='center';g.fillText('NOW',X+bw/2-2,Math.max(T+2,Y-8))}
+      if(i%3===0||i===hr){g.fillStyle=i===hr?'#f5c451':'#5d667a';g.textAlign='center';g.fillText(String(i).padStart(2,'0'),X+bw/2-2,H-9)}})
+    const rk=d.hrs.map((o,i)=>[o.avg,i]).sort((a,b)=>b[0]-a[0]),best=rk[0],me=d.hrs[hr],pos=rk.findIndex(q=>q[1]===hr)+1,loc=h=>{const x=new Date();x.setUTCHours(h,0,0,0);return x.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
+    put($('plHoursNote'),`Bar height = average size of the 1H candle in that hour; <b class="up-t">green</b> = closed up in at least 56% of samples, <b class="down-t">red</b> = closed down in at least 56%, grey = no lean. Busiest hour: <b>${String(best[1]).padStart(2,'0')}:00 UTC</b> (${loc(best[1])} your time), average <b>$${best[0].toFixed(2)}</b>. This hour averages <b>$${me.avg.toFixed(2)}</b>, ranked ${pos} of 24. Based on about ${Math.round(d.hrs.reduce((q,o)=>q+o.n,0)/24)} samples per hour${MARKETS[SYMBOL].weekend?', weekends left out':''} — a small sample, so treat the colours as a hint only.`)}}
+}
+
 /* ---------- key levels: highs and lows ---------- */
 // Raw feed prices; f2() adds the broker shift when they are shown. The day is the UTC day.
 let KLC={};
