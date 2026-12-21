@@ -28,12 +28,26 @@ android {
         applicationId 'io.github.cyberbizee.aurix'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+    }
+    // One fixed key for every build, so a newer APK installs over the older one without uninstalling.
+    // It is a public development key: fine for your own phone, not for the Play Store.
+    signingConfigs {
+        aurix {
+            storeFile rootProject.file('aurix.keystore')
+            storePassword 'aurixdev'
+            keyAlias 'aurix'
+            keyPassword 'aurixdev'
+        }
     }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.aurix
+        }
         release {
             minifyEnabled false
+            signingConfig signingConfigs.aurix
         }
     }
     compileOptions {
@@ -58,7 +72,15 @@ w 'app/src/main/AndroidManifest.xml' <<'AURIX_EOF'
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- lets the app find the phone's text-to-speech engine for voice alerts -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -84,11 +106,7 @@ w 'app/src/main/AndroidManifest.xml' <<'AURIX_EOF'
         <service
             android:name=".ScanService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps the live market scanner running so signal alerts arrive while the app is in the background" />
-        </service>
+            android:foregroundServiceType="dataSync" />
     </application>
 </manifest>
 AURIX_EOF
@@ -98,6 +116,18 @@ package io.github.cyberbizee.aurix;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.webkit.CookieManager;
+import java.util.Locale;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -130,22 +160,56 @@ import android.widget.TextView;
  * background, and turns its signals into phone notifications with sound and vibration.
  * The terminal itself is the web app, so new features arrive without updating the APK.
  */
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
 
     static final String HOME = "https://cyberbizee.github.io/aurix/";
     static final String HOST = "cyberbizee.github.io";
     static final String EXTRA_EXIT = "aurix_exit";
+    static final String EXTRA_RELOAD = "aurix_reload";
+    static final String VERSION = "1.1";
+    // Run once a second while the app is in the background: Android slows a hidden page's own timers,
+    // so the app itself tells the terminal to keep scanning, checking the feed and matching spot gold.
+    static final String PULSE_JS = "try{if(typeof scan==='function'){if(S.mode==='live')scan();feedWatch();"
+            + "if(Date.now()-spotAt>(spotSrc==='quote'?15000:3000))autoShift();}}catch(e){}";
+    // Added to the terminal after it loads: passes target hits and trade closes to the phone as notifications and voice.
+    static final String HOOK_JS = "(function(){try{if(window.__aurixHook||typeof sfx!=='function'||!window.AurixNative)return;"
+            + "window.__aurixHook=1;var o=sfx;window.sfx=function(n,a){try{var s=S.sig,m=M().name;if(s){"
+            + "if(n==='tp')AurixNative.event(m+' '+s.side+': target '+a+' hit','Part of the trade is closed. The rest keeps running with the trailing stop.');"
+            + "else if(n==='win')AurixNative.event(m+' '+s.side+' closed in profit','Entry '+f2(s.entry)+'. See the trade book for the result.');"
+            + "else if(n==='sl')AurixNative.event(m+' '+s.side+' stopped out','Stop loss hit. Entry '+f2(s.entry)+'.');"
+            + "else if(n==='flat')AurixNative.event(m+' '+s.side+' closed','Entry '+f2(s.entry)+'. See the trade book for the result.');"
+            + "}}catch(e){}return o.apply(this,arguments)}}catch(e){}})()";
     static final int BG = 0xFF07080C, PANEL = 0xFF11151F, GOLD = 0xFFF5C451, MUTE = 0xFF8B96B0, TEXT = 0xFFE2E8F5;
 
     private WebView web;
     private SplashView splash;
     private LinearLayout errorBox;
     private boolean failed;
+    private TextToSpeech tts;
+    private boolean ttsReady;
+    private boolean voice = true;
+    private SharedPreferences prefs;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Runnable pulseTick = new Runnable() {
+        @Override public void run() {
+            try { if (web != null) web.evaluateJavascript(PULSE_JS, null); } catch (Exception ignored) { }
+            ui.postDelayed(this, 1000);
+        }
+    };
+    private final Runnable retryTick = new Runnable() {
+        @Override public void run() {
+            if (web != null && errorBox != null && errorBox.getVisibility() == View.VISIBLE) { failed = false; web.loadUrl(HOME); }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_EXIT, false)) { exitApp(); return; }
+
+        prefs = getSharedPreferences("aurix", MODE_PRIVATE);
+        voice = prefs.getBoolean("voice", true);
+        tts = new TextToSpeech(this, this);
 
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);   // a trading screen should not dim while it is open
@@ -165,9 +229,13 @@ public class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        s.setUserAgentString(s.getUserAgentString() + " AurixApp/1.0");
+        s.setSupportZoom(false);
+        s.setTextZoom(100);                              // the phone's font-size setting must not break the layout
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);   // the TradingView chart tab needs these
+        s.setUserAgentString(s.getUserAgentString() + " AurixApp/" + VERSION);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        web.addJavascriptInterface(new Bridge(this), "AurixNative");
+        web.addJavascriptInterface(new Bridge(), "AurixNative");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -185,6 +253,8 @@ public class MainActivity extends Activity {
                 if (failed) return;
                 errorBox.setVisibility(View.GONE);
                 hideSplash();
+                try { v.evaluateJavascript(HOOK_JS, null); } catch (Exception ignored) { }
+                askBatteryOnce();
             }
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -216,6 +286,27 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (intent != null && intent.getBooleanExtra(EXTRA_EXIT, false)) exitApp();
+        else if (intent != null && intent.getBooleanExtra(EXTRA_RELOAD, false) && web != null) { failed = false; web.loadUrl(HOME); }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        ui.removeCallbacks(pulseTick);                    // visible: the page runs itself
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        ui.removeCallbacks(pulseTick);
+        ui.postDelayed(pulseTick, 1000);                  // hidden: keep the scanner going from here
+    }
+
+    @Override
+    public void onInit(int status) {
+        if (status == TextToSpeech.SUCCESS && tts != null) {
+            try { tts.setLanguage(Locale.US); tts.setSpeechRate(1.05f); ttsReady = true; } catch (Exception ignored) { }
+        }
     }
 
     @Override
@@ -232,7 +323,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        ui.removeCallbacksAndMessages(null);
         stopService(new Intent(this, ScanService.class));
+        try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception ignored) { }
         if (web != null) { web.stopLoading(); web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -262,6 +355,42 @@ public class MainActivity extends Activity {
     private void showError() {
         hideSplash();
         errorBox.setVisibility(View.VISIBLE);
+        ui.removeCallbacks(retryTick);
+        ui.postDelayed(retryTick, 8000);                  // keeps trying by itself every 8 seconds
+    }
+
+    /** Says a short line out loud (signal, target hit, trade closed) when voice is on. */
+    private void say(String text) {
+        if (!voice || !ttsReady || tts == null || text == null) return;
+        String t = text.replace("XAUUSD", "gold").replace("BTCUSD", "bitcoin").replace("@", "at")
+                .replace("TP1", "target one").replace("TP2", "target two").replace("TP3", "target three")
+                .replace("SL", "stop loss").replace("\u2192", "to").replace("\u00B7", ",");
+        if (t.length() > 220) t = t.substring(0, 220);
+        try { tts.speak(t, TextToSpeech.QUEUE_ADD, null, "aurix"); } catch (Exception ignored) { }
+    }
+
+    /** Once, after the terminal first loads: offer to exempt AURIX from battery saving, which otherwise stops background alerts. */
+    private void askBatteryOnce() {
+        if (prefs == null || prefs.getBoolean("asked_battery", false)) return;
+        final PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (pm == null || pm.isIgnoringBatteryOptimizations(getPackageName())) return;
+        prefs.edit().putBoolean("asked_battery", true).apply();
+        try {
+            new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                    .setTitle("Keep alerts alive")
+                    .setMessage("Android's battery saving can stop AURIX scanning when the screen is off, so signals arrive late or not at all.\n\nAllow AURIX to run in the background?")
+                    .setPositiveButton("Allow", new DialogInterface.OnClickListener() {
+                        @Override public void onClick(DialogInterface d, int which) {
+                            try {
+                                startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                            } catch (Exception e) {
+                                try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception ignored) { }
+                            }
+                        }
+                    })
+                    .setNegativeButton("Not now", null)
+                    .show();
+        } catch (Exception ignored) { }
     }
 
     private int dp(float v) {
@@ -324,19 +453,67 @@ public class MainActivity extends Activity {
         return box;
     }
 
-    /** What the web page can ask the phone to do. The page calls AurixNative.signal(title, text) on every signal. */
-    static class Bridge {
-        private final Context app;
-        Bridge(Context c) { app = c.getApplicationContext(); }
+    /** What the web page can ask the phone to do. Called from the page as window.AurixNative.* */
+    class Bridge {
+        /** A new BUY or SELL signal: loud notification, buzz and a spoken line. */
+        @JavascriptInterface
+        public void signal(String title, String text) {
+            Notifier.signal(getApplicationContext(), title, text);
+            say("Aurix. " + title);
+        }
+
+        /** A quieter update on a running trade: target hit, trailing stop, trade closed. */
+        @JavascriptInterface
+        public void event(String title, String text) {
+            Notifier.event(getApplicationContext(), title, text);
+            say(title);
+        }
 
         @JavascriptInterface
-        public void signal(String title, String text) { Notifier.signal(app, title, text); }
+        public void speak(String text) { say(text); }
+
+        @JavascriptInterface
+        public void setVoice(final boolean on) {
+            voice = on;
+            if (prefs != null) prefs.edit().putBoolean("voice", on).apply();
+            if (!on) { try { if (tts != null) tts.stop(); } catch (Exception ignored) { } }
+        }
+
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.max(20, Math.min(1500, ms)), VibrationEffect.DEFAULT_AMPLITUDE));
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void keepScreenOn(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void share(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                        startActivity(Intent.createChooser(send, "Share from AURIX"));
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
 
         @JavascriptInterface
         public boolean isApp() { return true; }
 
         @JavascriptInterface
-        public String version() { return "1.0"; }
+        public String version() { return VERSION; }
     }
 }
 AURIX_EOF
@@ -360,6 +537,7 @@ final class Notifier {
 
     static final String CH_SIGNAL = "aurix_signals";
     static final String CH_SCAN = "aurix_scanning";
+    static final String CH_UPDATE = "aurix_updates";
     static final long[] BUZZ = {0, 180, 90, 180, 90, 420};
     private static int nextId = 100;
 
@@ -381,16 +559,23 @@ final class Notifier {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
         nm.createNotificationChannel(sig);
 
+        NotificationChannel upd = new NotificationChannel(CH_UPDATE, "Trade updates", NotificationManager.IMPORTANCE_DEFAULT);
+        upd.setDescription("Target hit, trailing stop and trade closed");
+        nm.createNotificationChannel(upd);
+
         NotificationChannel scan = new NotificationChannel(CH_SCAN, "Scanner running", NotificationManager.IMPORTANCE_LOW);
         scan.setDescription("Shown while AURIX keeps scanning in the background");
         scan.setShowBadge(false);
         nm.createNotificationChannel(scan);
     }
 
-    static PendingIntent openApp(Context c, boolean exit, int requestCode) {
+    static PendingIntent openApp(Context c, boolean exit, int requestCode) { return openApp(c, exit, false, requestCode); }
+
+    static PendingIntent openApp(Context c, boolean exit, boolean reload, int requestCode) {
         Intent i = new Intent(c, MainActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (exit) i.putExtra(MainActivity.EXTRA_EXIT, true);
+        if (reload) i.putExtra(MainActivity.EXTRA_RELOAD, true);
         return PendingIntent.getActivity(c, requestCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -422,6 +607,26 @@ final class Notifier {
         } catch (Exception ignored) { }
     }
 
+    /** An update on a running trade: normal notification, no buzz of its own. */
+    static void event(Context c, String title, String text) {
+        if (title == null || title.length() == 0) return;
+        if (text == null) text = "";
+        Notification n = new Notification.Builder(c, CH_UPDATE)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setColor(MainActivity.GOLD)
+                .setAutoCancel(true)
+                .setShowWhen(true)
+                .setContentIntent(openApp(c, false, 1))
+                .build();
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            try { nm.notify(nextId++, n); } catch (Exception ignored) { }
+        }
+    }
+
     /** The quiet, permanent notification that keeps the scanner alive. */
     static Notification scanning(Context c) {
         return new Notification.Builder(c, CH_SCAN)
@@ -432,6 +637,7 @@ final class Notifier {
                 .setOngoing(true)
                 .setShowWhen(false)
                 .setContentIntent(openApp(c, false, 2))
+                .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "Reload", openApp(c, false, true, 4)).build())
                 .addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "Stop and close", openApp(c, true, 3)).build())
                 .build();
     }
@@ -462,8 +668,8 @@ public class ScanService extends Service {
     public void onCreate() {
         super.onCreate();
         try {
-            if (Build.VERSION.SDK_INT >= 34) {
-                startForeground(1, Notifier.scanning(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(1, Notifier.scanning(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
             } else {
                 startForeground(1, Notifier.scanning(this));
             }
@@ -476,7 +682,7 @@ public class ScanService extends Service {
             if (pm != null) {
                 wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "aurix:scanner");
                 wake.setReferenceCounted(false);
-                wake.acquire();
+                wake.acquire(12 * 60 * 60 * 1000L);   // safety cap: 12 hours
             }
         } catch (Exception ignored) { }
     }
@@ -731,6 +937,56 @@ w 'app/src/main/res/values/values.xml' <<'AURIX_EOF'
 </resources>
 AURIX_EOF
 
+# Fixed development signing key (public on purpose): every build is signed the same, so updates install over the old app.
+base64 -d > "$OUT/aurix.keystore" <<'AURIX_EOF'
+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
+AURIX_EOF
+
 w 'build.gradle' <<'AURIX_EOF'
 // AURIX Android app. Open this folder in Android Studio, or run: gradle assembleDebug
 plugins {
@@ -747,7 +1003,7 @@ AURIX_EOF
 w 'gradle/wrapper/gradle-wrapper.properties' <<'AURIX_EOF'
 distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
-distributionUrl=https\://services.gradle.org/distributions/gradle-8.9-bin.zip
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
 zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
 AURIX_EOF
