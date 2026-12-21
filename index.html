@@ -1148,7 +1148,7 @@ function renderCmd(){
   // live rows
   const s=S.sig,L=d&&d.last,left=9e5-(Date.now()%9e5),iz=isoLive('15m'),hd=a=>'<tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr>',td=a=>'<tr>'+a.join('')+'</tr>',c=(x,cl)=>`<td${cl?` class="${cl}"`:''}>${x}</td>`;
   let g=hd(['Last Trend Dip','Entry','Stop loss','Target 1','Status','Opened (UTC)'])+(L?td([c(L.side+(L.side==='BUY'?' ▲':' ▼'),'side '+L.side),c(f2(L.entry)),c(f2(L.sl),'r'),c(f2(L.tp),'g'),c(L.status,'m'),c(new Date(L.t).toISOString().slice(5,16).replace('T',' '),'m')]):td([c('—','side FLAT'),c('—'),c('—'),c('—'),c(d?'none in 90 days':'…','m'),c('—')]));
-  g+=hd(['Live','Price now','To stop','To target','Result now','Bar closes in']);
+  g+=hd([s?(s.mode==='dip'?'Live · Trend Dip':'Live · Momentum signal'):'Live','Price now','To stop','To target','Result now','Bar closes in']);
   if(s){const k1=s.side==='BUY'?1:-1,nx=s.tp[Math.min(s.hit||0,s.tp.length-1)],rr=(S.price-s.entry)*k1/(s.dist||1);g+=td([c(s.side+(k1===1?' ▲':' ▼'),'side '+s.side),c(f2(S.price),k1*(S.price-s.entry)>=0?'g':'r'),c('$'+Math.abs(S.price-s.sl).toFixed(2),'r'),c('$'+Math.abs(nx-S.price).toFixed(2),'g'),c((rr>=0?'+':'')+rr.toFixed(2)+' R',rr>=0?'g':'r'),c(Math.floor(left/6e4)+':'+String(Math.floor(left%6e4/1e3)).padStart(2,'0'))])}
   else g+=td([c('FLAT','side FLAT'),c(f2(S.price),up?'g':'r'),c('—'),c('—'),c('—'),c(Math.floor(left/6e4)+':'+String(Math.floor(left%6e4/1e3)).padStart(2,'0'))]);
   g+=hd(['Channel','Ceiling','Floor','Position','Trend','Agreement']);
