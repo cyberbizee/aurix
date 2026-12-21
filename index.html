@@ -167,6 +167,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16p
 .calcout b{font-family:var(--mono);font-size:24px;color:var(--gold)}
 #paper.live{border-color:var(--gold);box-shadow:0 0 26px rgba(245,196,81,.18)}
 #paperOn.on{background:var(--gold);color:#07080c;border-color:var(--gold);font-weight:700;animation:blink 1.4s infinite}
+.popts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.popts .btn{font-size:11px;padding:4px 9px}
 .pstats b.up-t{color:var(--up)}.pstats b.down-t{color:var(--down)}
 #pList{display:grid;gap:5px;font-size:12px;margin-top:10px;max-height:170px;overflow:auto}
 .pnote{font-size:11px;color:var(--mute);line-height:1.5;margin-top:10px}
@@ -348,26 +349,30 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
       <table class="labt">
         <thead><tr><th>Gold strategy</th><th>Trades</th><th>Win</th><th>Avg R</th><th>Unseen last 36 days</th></tr></thead>
         <tbody>
-          <tr class="best"><td><b>Trend Dip</b>, 1H + 4H trend, London + NY (default)</td><td>60</td><td>75%</td><td class="up-t">+0.24</td><td class="up-t">78% · +0.20 (18 trades)</td></tr>
-          <tr><td>Previous version (1H trend only, narrower entry)</td><td>47</td><td>72%</td><td class="up-t">+0.20</td><td>86% · +0.32 (7 trades)</td></tr>
+          <tr class="best"><td><b>Trend Dip</b>, half at TP1 then trailing stop (default)</td><td>61</td><td>80%</td><td class="up-t">+0.29</td><td class="up-t">79% · +0.20 (19 trades)</td></tr>
+          <tr><td>Same entries, fixed second target (previous exit)</td><td>60</td><td>75%</td><td class="up-t">+0.24</td><td>78% · +0.20 (18 trades)</td></tr>
+          <tr><td>Earlier version (1H trend only, narrower entry)</td><td>47</td><td>72%</td><td class="up-t">+0.20</td><td>86% · +0.32 (7 trades)</td></tr>
           <tr><td>Same setup when the 4H trend disagrees</td><td>40</td><td>55%</td><td class="down-t">−0.14</td><td>—</td></tr>
           <tr><td>Trend Dip in Asia hours</td><td>48</td><td>56%</td><td>−0.01</td><td>—</td></tr>
         </tbody>
       </table>
-      <svg viewBox="0 0 300 42" preserveAspectRatio="none" style="width:100%;height:50px;margin:8px 0 2px" aria-label="Trend Dip gold equity in R"><polyline points="0.0,39.6 5.0,37.9 10.0,36.6 15.0,39.1 20.0,40.0 25.0,38.5 30.0,36.7 35.0,35.4 40.0,34.1 45.0,34.8 50.0,34.2 55.0,31.9 60.0,32.8 65.0,31.4 70.0,33.9 75.0,31.9 80.0,34.4 85.0,33.1 90.0,31.6 95.0,30.4 100.0,29.0 105.0,27.8 110.0,25.9 115.0,28.5 120.0,26.1 125.0,24.5 130.0,23.3 135.0,22.0 140.0,20.3 145.0,19.1 150.0,17.9 155.0,16.4 160.0,14.8 165.0,13.6 170.0,12.4 175.0,15.0 180.0,15.3 185.0,13.3 190.0,15.8 195.0,14.6 200.0,13.5 205.0,11.4 210.0,13.0 215.0,11.5 220.0,10.3 225.0,8.6 230.0,7.2 235.0,9.7 240.0,8.5 245.0,6.6 250.0,9.1 255.0,8.7 260.0,11.2 265.0,10.0 270.0,8.8 275.0,7.6 280.0,6.0 285.0,8.5 290.0,7.3 295.0,6.1 300.0,4.0" fill="none" stroke="#19e3a1" stroke-width="1.6"/></svg>
-      <p class="pf">Line: the default strategy on gold, running total in R, trade by trade: +14.3R, worst drawdown 1.8R, profit factor 2.2, about one signal every two days. By month: +0.28, +0.33, +0.19, +0.13 R a trade. With a $0.80 spread it still averaged +0.21R. The 4H rule helped in all 15 settings tried (band width 1.8–3σ, RSI 30–40), and trades against the 4H trend lost in 13 of the 15.<br>
-      <b>Caution:</b> gold fell from about $4,060 to $3,650 over these months, so 56 of the 60 trades were sells. The 4 buys were a coin-flip. How this behaves in a rising market is untested here. Expect the real win rate to be lower than 75%.</p>
+      <svg viewBox="0 0 300 42" preserveAspectRatio="none" style="width:100%;height:50px;margin:8px 0 2px" aria-label="Trend Dip gold equity in R"><polyline points="0.0,39.3 4.9,38.8 9.8,37.3 14.8,39.3 19.7,40.0 24.6,38.7 29.5,38.0 34.4,37.7 39.3,36.6 44.3,36.0 49.2,35.5 54.1,33.9 59.0,32.7 63.9,31.6 68.9,33.6 73.8,30.9 78.7,32.9 83.6,31.9 88.5,31.3 93.4,28.7 98.4,27.7 103.3,25.6 108.2,25.1 113.1,27.1 118.0,25.4 123.0,22.1 127.9,21.5 132.8,20.1 137.7,18.9 142.6,17.4 147.5,15.8 152.5,14.3 157.4,13.7 162.3,11.0 167.2,9.0 172.1,11.0 177.0,9.8 182.0,9.4 186.9,11.4 191.8,11.0 196.7,10.7 201.6,9.7 206.6,11.6 211.5,11.3 216.4,9.2 221.3,8.6 226.2,7.7 231.1,9.7 236.1,9.2 241.0,7.4 245.9,9.4 250.8,9.0 255.7,8.1 260.7,10.1 265.6,8.4 270.5,7.9 275.4,5.9 280.3,4.4 285.2,6.4 290.2,6.1 295.1,4.9 300.0,4.0" fill="none" stroke="#19e3a1" stroke-width="1.6"/></svg>
+      <p class="pf">Line: the default strategy on gold, running total in R, trade by trade: +17.9R, worst drawdown 1.4R, profit factor 2.55, about one signal every two days. By month: +0.25, +0.49, +0.20, +0.15 R a trade. With a $0.80 spread it still averaged +0.27R. The 4H rule helped in all 15 settings tried, and the trailing stop won about 80% at every width tried from 0.75 to 2.5 ATR.<br>
+      <b>Caution:</b> the average win is 0.60R and the average loss 0.96R, so this only makes money while it wins more than about 62% of the time. Gold fell from about $4,060 to $3,650 over these months, so 56 of the trades were sells and the few buys were a coin-flip; a rising market is untested. Expect the real win rate to be lower than 80%.</p>
       <table class="labt">
         <thead><tr><th>Feature tested</th><th>Versions</th><th>Result</th><th>Used for</th></tr></thead>
         <tbody>
           <tr class="best"><td><b>4H trend agreement</b></td><td>15</td><td class="up-t">better in all 15</td><td>Signals</td></tr>
+          <tr class="best"><td><b>Trailing stop after TP1</b> (0.75 to 2.5 ATR behind price)</td><td>5</td><td class="up-t">80% wins at all 5 widths</td><td>Signals</td></tr>
+          <tr><td>Trailing stop from entry, no profit target</td><td>5</td><td class="down-t">37–60% wins</td><td>—</td></tr>
+          <tr><td>Fast scalping: 1M and 5M entries with the same trend and hours rules</td><td>404</td><td class="down-t">44 held up; typical result below zero</td><td>—</td></tr>
           <tr><td>Reversal at previous-day / today / Asia / weekly highs and lows</td><td>1,074</td><td class="down-t">205 profitable, typical result below zero</td><td>Display only</td></tr>
           <tr><td>Pullback entries on 5M and 15M with the 1H + 4H trend</td><td>144</td><td>about 51% wins, +0.04R</td><td>Display only</td></tr>
           <tr><td>Pullback entries on 30M and 1H</td><td>102</td><td class="down-t">41% wins, all lost</td><td>Display only</td></tr>
           <tr><td>Signal timeframe 1M / 5M / 30M instead of 15M</td><td>462</td><td class="down-t">none held up on unseen data</td><td>—</td></tr>
         </tbody>
       </table>
-      <p class="pf">Second table: what was tried when adding the high/low, pullback and reversal features. Only the 4H trend rule improved results reliably, so it is the only one that changes signals. The key levels and each timeframe's trend / pullback / reversal state are shown for context. One more finding: Trend Dip signals that fired right at a key high or low did worse (61% wins) than those away from one (70%), the opposite of the usual advice.<br>
+      <p class="pf">Second table: what was tried when adding the high/low, pullback and reversal features. Only the 4H trend rule and the trailing stop improved results reliably, so they are the only ones that change signals. Faster 1M and 5M scalping was tested again with every filter that works on 15M and still did not hold up: the moves are too small against the spread. The key levels and each timeframe's trend / pullback / reversal state are shown for context. One more finding: Trend Dip signals that fired right at a key high or low did worse (61% wins) than those away from one (70%), the opposite of the usual advice.<br>
       Also rejected earlier: Fibonacci pullbacks (1,296 versions), and everything tried on BTC — treat BTC signals as low-confidence.<br>
       Run the Backtest above to check any mode on fresh data. Past results do not predict future ones.</p>
     </section>
@@ -386,7 +391,7 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
       <ul class="why" id="why"></ul>
       <div class="sigfoot">
         <select id="mode" title="Which strategy fires signals">
-          <option value="dip" selected>Trend Dip — 15M snap-back with the 1H + 4H trend, London + New York hours (tested best on gold)</option>
+          <option value="dip" selected>Trend Dip — 15M snap-back with the 1H + 4H trend, trailing stop (tested best on gold)</option>
           <option value="tp">Trend pullback — about 1 signal a day</option>
           <option value="60">Momentum strict — needs 60% agreement</option>
           <option value="45">Momentum balanced — needs 45% agreement</option>
@@ -403,10 +408,16 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
         <div class="stat"><span>Net result</span><b id="pNet">—</b></div>
         <div class="stat"><span>Open trade P/L</span><b id="pOpen">—</b></div>
         <div class="stat"><span>Trades · win rate</span><b id="pCnt">—</b></div>
+        <div class="stat"><span>Profit factor</span><b id="pPF">—</b></div>
+        <div class="stat"><span>Average per trade</span><b id="pAvgR">—</b></div>
+        <div class="stat"><span>Worst drawdown</span><b id="pDD">—</b></div>
+        <div class="stat"><span>Current streak</span><b id="pStreak">—</b></div>
       </div>
+      <div class="popts"><button class="btn" id="pMinLot" title="When your Risk % is too small for the smallest lot (0.01), book 0.01 anyway and show the real risk, instead of skipping the signal">Min lot 0.01</button><button class="btn" id="pGuard" title="Stop booking new trades for the rest of the UTC day after two losing trades">Daily loss guard</button><button class="btn" id="pCsv" title="Copy the whole trade book as CSV, to paste into Excel or Google Sheets">Copy trade book (CSV)</button></div>
       <canvas id="pEq" title="Practice balance after each closed trade"></canvas>
       <div id="pList"></div>
-      <p class="pnote">Practice money only — no order is sent to any broker. When this is on, every signal is booked automatically at the lot size your Risk % allows, and closed at the targets or the stop. The spread is charged on each trade.</p>
+      <textarea id="pCsvOut" readonly style="display:none;width:100%;height:110px;margin-top:8px;background:#0b0e14;color:var(--mute);border:1px solid var(--line);border-radius:8px;font:11px var(--mono);padding:8px"></textarea>
+      <p class="pnote">Practice money only — no order is sent to any broker. When this is on, every signal is booked automatically at the lot size your Risk % allows, half is closed at TP1, and the rest is closed by the trailing stop, the stop or the time limit. The spread is charged on each trade. An open trade is kept if you reload the page, but it is only tracked while the page is open.</p>
     </section>
     <section class="panel">
       <h2>Market sessions · UTC <span class="right" id="sessNote"></span></h2>
@@ -593,9 +604,10 @@ function entryCheck(an,mode,e){
       against the trend, with RSI(14) below 40 (for a buy) or above 60 (for a sell).
    3. The candle that just closed is back inside the band — the stretch has snapped back.
    4. Only between 07:00 and 21:00 UTC (London and New York hours). Outside them the same setup lost money in testing.
-   Stop 2.5 × 15M ATR. Half is closed at 0.5R, the rest at the band middle. No breakeven move (it tested worse).
-   Anything still open after 6 hours is closed at market. */
-const DIP={z:2,r:40,slA:2.5,t1:.5,tmax:6*36e5,h0:7,h1:21};
+   Stop 2.5 × 15M ATR. Half is closed at 0.5R (TP1). After TP1 the rest follows the price on a trailing stop
+   2 × 15M ATR behind the best price reached (it tested better than a fixed second target: 80% wins against 75%).
+   Anything still open after 12 hours is closed at market. */
+const DIP={z:2,r:40,slA:2.5,t1:.5,trA:2,tmax:12*36e5,h0:7,h1:21};
 function closedOf(c,ms,T){if(!c||!c.length)return[];return c[c.length-1].t+ms<=T?c:c.slice(0,-1)}
 function dipCheck(c15,c1h,c4h,e,T){
   if(c15.length<60||c1h.length<210||c4h.length<210)return{up:true,out:['Loading candles…'],conf:0,dist:0};
@@ -609,8 +621,8 @@ function dipCheck(c15,c1h,c4h,e,T){
   else{if(up?r[k-1]>=DIP.r:r[k-1]<=100-DIP.r)out.push(`The stretch had RSI ${r[k-1].toFixed(0)} — needs ${up?'below '+DIP.r:'above '+(100-DIP.r)}`);
     if(up?!(z>-DIP.z):!(z<DIP.z))out.push(`15M is stretched ${zp.toFixed(1)}σ — waiting for a candle to close back inside the band`)}
   const hr=new Date(T).getUTCHours();if(hr<DIP.h0||hr>=DIP.h1)out.unshift(`Outside London / New York hours — Trend Dip only fires ${DIP.h0}:00–${DIP.h1}:00 UTC`);
-  const dist=DIP.slA*A,t2=Math.max((m0-e)*k1,dist*DIP.t1*1.01);
-  return{up,out,conf:Math.min(100,Math.abs(zp)/DIP.z*100),dist,tp:[e+k1*dist*DIP.t1,e+k1*t2],fr:[.5,.5],be:false,tmax:DIP.tmax,z,zp,rsiP:r[k-1],mid:m0,atr:A}
+  const dist=DIP.slA*A;
+  return{up,out,conf:Math.min(100,Math.abs(zp)/DIP.z*100),dist,tp:[e+k1*dist*DIP.t1],fr:[.5],be:false,trail:{k:DIP.trA*A,after:1},tmax:DIP.tmax,z,zp,rsiP:r[k-1],mid:m0,atr:A}
 }
 function liveCheck(){if(S.price==null)return null;const mode=$('mode').value;
   if(mode==='dip'){const T=Date.now();return dipCheck(closedOf(S.c['15m'],9e5,T),closedOf(S.c['1h'],36e5,T),closedOf(S.c['4h'],144e5,T),S.price,T)}
@@ -625,28 +637,42 @@ function marketClosed(){if(!M().weekend)return false;const d=new Date(),w=d.getU
 // Entry, stop and targets for a trade taken at the current price in the direction the active strategy favours.
 function plan(){
   const ck=liveCheck();if(!ck||!ck.dist)return null;const e=S.price,k=ck.up?1:-1,dist=ck.dist;
-  return{k,buy:ck.up,entry:e,dist,sl:e-k*dist,tp:ck.tp||[e+k*dist,e+k*dist*1.5,e+k*dist*2.5],fr:ck.fr||[1/3,1/3,1/3],be:ck.be!==false,tmax:ck.tmax||0};
+  return{k,buy:ck.up,entry:e,dist,sl:e-k*dist,tp:ck.tp||[e+k*dist,e+k*dist*1.5,e+k*dist*2.5],fr:ck.fr||[1/3,1/3,1/3],be:ck.be!==false,trail:ck.trail||null,tmax:ck.tmax||0};
 }
 function lotsFor(d){const $r=(+$('bal').value||0)*(+$('risk').value||0)/100;return{risk:$r,lots:Math.floor($r/(d*M().lot)*100)/100}}
-function moneyLine(p){const dist=p.dist,L=lotsFor(dist),u=L.lots*M().lot,v=u*dist;if(L.lots<.01)return'Balance too small for 0.01 lot at this stop — see the lot calculator';
+function moneyLine(p){const dist=p.dist,L=lotsFor(dist),small=L.lots<.01;if(small)L.lots=.01;const u=L.lots*M().lot,v=u*dist;
   const fr=p.fr||[1/3,1/3,1/3],all=p.tp.reduce((a,t,i)=>a+fr[i]*Math.abs(t-p.entry),0)*u;
-  return`With <b>${L.lots.toFixed(2)} lots</b>: loss at SL <b class="down-t">−$${v.toFixed(2)}</b> · `+p.tp.map((t,i)=>`TP${i+1} closes ${Math.round(fr[i]*100)}% <b class="up-t">+$${(Math.abs(t-p.entry)*u*fr[i]).toFixed(2)}</b>`).join(' · ')+` · all targets <b class="up-t">+$${all.toFixed(2)}</b>`}
+  return(small?`Your Risk % is too small for this stop, so the smallest lot is used. `:'')+`With <b>${L.lots.toFixed(2)} lots</b>: loss at SL <b class="down-t">−$${v.toFixed(2)}</b> · `+p.tp.map((t,i)=>`TP${i+1} closes ${Math.round(fr[i]*100)}% <b class="up-t">+$${(Math.abs(t-p.entry)*u*fr[i]).toFixed(2)}</b>`).join(' · ')+(fr.slice(0,p.tp.length).reduce((a,b)=>a+b,0)<.999?` · the other ${Math.round((1-fr.slice(0,p.tp.length).reduce((a,b)=>a+b,0))*100)}% trails the price after TP1`:` · all targets <b class="up-t">+$${all.toFixed(2)}</b>`)}
 /* ---------- practice (paper) auto-trading ---------- */
 // A simulated account: it books every signal while switched on. Nothing here talks to a broker.
 let PAPER={on:false,start:1000,bal:1000,trades:[]};
 try{PAPER={...PAPER,...JSON.parse(localStorage.getItem('aurix_paper')||'{}')}}catch(e){}
 const paperSave=()=>{try{localStorage.setItem('aurix_paper',JSON.stringify(PAPER))}catch(e){}};
+// Open signals are saved, so a reload or a closed tab does not lose a running trade. While the page is shut nothing is
+// tracked, so on return the trade simply continues from the current price.
+function openSave(){try{const o={};for(const k in D)if(D[k].sig)o[k]=D[k].sig;localStorage.setItem('aurix_open',JSON.stringify(o))}catch(e){}}
+function openRestore(){try{const o=JSON.parse(localStorage.getItem('aurix_open')||'{}');for(const k in o)if(D[k]&&!D[k].sig&&o[k]&&o[k].tp&&Date.now()-o[k].time<864e5){D[k].sig=o[k];D[k].sig.back=1}}catch(e){}}
+const utcDay=t=>Math.floor(t/864e5);
 function paperOpen(){
   const s=S.sig;if(!PAPER.on||!s)return;
-  const risk=PAPER.bal*(+$('risk').value||0)/100,lots=Math.floor(risk/(s.dist*M().lot)*100)/100;
-  if(lots<.01){PAPER.skip=`${M().name} signal skipped: balance too small for 0.01 lot`;return}
-  PAPER.skip='';s.pos={lots,spread:S.ask!=null&&S.bid!=null?Math.max(0,S.ask-S.bid):0};
+  if(PAPER.guard!==false&&PAPER.trades.filter(x=>x.pnl<0&&utcDay(x.t)===utcDay(Date.now())).length>=2){PAPER.skip=`${M().name} signal not booked: daily loss guard — two losing trades already today`;return}
+  const risk=PAPER.bal*(+$('risk').value||0)/100;let lots=Math.floor(risk/(s.dist*M().lot)*100)/100,note='';
+  if(lots<.01){if(PAPER.minLot===false){PAPER.skip=`${M().name} signal skipped: balance too small for 0.01 lot`;return}
+    lots=.01;note=`${M().name}: booked at the 0.01 minimum lot — real risk $${(s.dist*M().lot*.01).toFixed(2)} (${(s.dist*M().lot*.01/PAPER.bal*100).toFixed(1)}% of balance), above your Risk % setting`}
+  PAPER.skip=note;s.pos={lots,spread:S.ask!=null&&S.bid!=null?Math.max(0,S.ask-S.bid):0};
 }
-function paperClose(s,res,R){
+function paperClose(s,res,R,px){
   if(!s.pos)return;const units=s.pos.lots*M().lot,pnl=R*s.dist*units-s.pos.spread*units;
-  PAPER.bal+=pnl;PAPER.trades.unshift({t:Date.now(),sym:M().name,side:s.side,lots:s.pos.lots,res,pnl:+pnl.toFixed(2)});
-  PAPER.trades=PAPER.trades.slice(0,200);paperSave();
+  PAPER.bal+=pnl;PAPER.trades.unshift({t:Date.now(),t0:s.time,sym:M().name,side:s.side,lots:s.pos.lots,res,pnl:+pnl.toFixed(2),R:+R.toFixed(2),
+    entry:+(s.entry+off()).toFixed(2),exit:+((px??s.entry)+off()).toFixed(2),mode:s.mode||''});
+  PAPER.trades=PAPER.trades.slice(0,300);paperSave();
 }
+function paperStats(){
+  const tr=PAPER.trades.slice().reverse(),gp=tr.filter(x=>x.pnl>0).reduce((a,x)=>a+x.pnl,0),gl=-tr.filter(x=>x.pnl<0).reduce((a,x)=>a+x.pnl,0);
+  let eq=0,pk=0,dd=0,st=0;for(const x of tr){eq+=x.pnl;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq);st=x.pnl>0?(st>0?st+1:1):x.pnl<0?(st<0?st-1:-1):st}
+  const rs=tr.filter(x=>x.R!=null);return{pf:gl?gp/gl:gp?Infinity:null,avgR:rs.length?rs.reduce((a,x)=>a+x.R,0)/rs.length:null,dd,st}}
+function paperCSV(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  return['Closed (UTC),Opened (UTC),Market,Side,Lots,Entry,Exit,Result,R,P/L $,Mode'].concat(PAPER.trades.map(x=>[new Date(x.t).toISOString().slice(0,19).replace('T',' '),x.t0?new Date(x.t0).toISOString().slice(0,19).replace('T',' '):'',x.sym,x.side,x.lots,x.entry,x.exit,x.res,x.R,x.pnl,x.mode].map(q).join(','))).join('\n')}
 function renderPaper(){
   const net=PAPER.bal-PAPER.start,tr=PAPER.trades,w=tr.filter(x=>x.pnl>0).length,$m=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(2),sg=v=>(v>0?'+':'')+$m(v);
   let open=0,has=false;for(const k in D){const g=D[k].sig;if(g&&g.pos&&D[k].price!=null){has=true;open+=(D[k].price-g.entry)*g.k*g.pos.lots*MARKETS[k].lot}}
@@ -655,7 +681,12 @@ function renderPaper(){
   $('pOpen').textContent=has?sg(open):'—';$('pOpen').className=!has?'':open>=0?'up-t':'down-t';
   drawEquity();
   $('pCnt').textContent=tr.length?`${tr.length} · ${Math.round(w/tr.length*100)}%`:'0';
-  put($('pList'),(PAPER.skip?`<div class="empty">${PAPER.skip}</div>`:'')+(tr.length?tr.slice(0,30).map(x=>`<div class="h"><span>${new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><b class="s ${x.side}">${x.side}</b><span>${x.sym} ${x.lots.toFixed(2)} lots · ${x.res}</span><b class="r ${x.pnl>0?'win':x.pnl<0?'loss':'be'}">${sg(x.pnl)}</b></div>`).join('')
+  const ps=paperStats();$('pPF').textContent=ps.pf==null?'—':ps.pf===Infinity?'∞':ps.pf.toFixed(2);$('pPF').className=ps.pf==null?'':ps.pf>=1?'up-t':'down-t';
+  $('pAvgR').textContent=ps.avgR==null?'—':(ps.avgR>=0?'+':'')+ps.avgR.toFixed(2)+'R';$('pAvgR').className=ps.avgR==null?'':ps.avgR>=0?'up-t':'down-t';
+  $('pDD').textContent=tr.length?$m(ps.dd):'—';$('pStreak').textContent=!ps.st?'—':Math.abs(ps.st)+(ps.st>0?' win':' loss')+(Math.abs(ps.st)>1?(ps.st>0?'s':'es'):'');$('pStreak').className=ps.st>0?'up-t':ps.st<0?'down-t':'';
+  $('pMinLot').classList.toggle('on',PAPER.minLot!==false);$('pGuard').classList.toggle('on',PAPER.guard!==false);
+  const dur=x=>{if(!x.t0)return'';const m=Math.round((x.t-x.t0)/6e4);return m<60?m+'m':Math.floor(m/60)+'h '+m%60+'m'};
+  put($('pList'),(PAPER.skip?`<div class="empty">${PAPER.skip}</div>`:'')+(tr.length?tr.slice(0,40).map(x=>`<div class="h"><span>${new Date(x.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span><b class="s ${x.side}">${x.side}</b><span>${x.sym} ${x.lots.toFixed(2)} lots${x.entry?` · ${x.entry.toFixed(2)} → ${x.exit.toFixed(2)}`:''} · ${x.res}${x.R!=null?` · ${x.R>0?'+':''}${x.R}R`:''}${x.t0?' · '+dur(x):''}</span><b class="r ${x.pnl>0?'win':x.pnl<0?'loss':'be'}">${sg(x.pnl)}</b></div>`).join('')
     :`<div class="empty">${PAPER.on?'Waiting for the next signal to book.':'Switch on to book signals automatically with practice money.'}</div>`));
 }
 function tryTrigger(rolled,rolled15){
@@ -663,38 +694,42 @@ function tryTrigger(rolled,rolled15){
   const r=reasons();if(!r.ok)return;
   const a1=S.an['1m'],a5=S.an['5m'],a15=S.an['15m'],buy=r.dir==='up',pl=plan(),e=pl.entry,dist=pl.dist,k=pl.k;
   const ck=r.ck;
-  S.sig={id:Date.now(),side:buy?'BUY':'SELL',k,entry:e,sl:e-k*dist,sl0:e-k*dist,dist,tp:pl.tp,fr:pl.fr,be:pl.be,tmax:pl.tmax,got:0,hit:0,mode,
+  S.sig={id:Date.now(),side:buy?'BUY':'SELL',k,entry:e,sl:e-k*dist,sl0:e-k*dist,dist,tp:pl.tp,fr:pl.fr,be:pl.be,trail:pl.trail,tmax:pl.tmax,got:0,hit:0,mode,
     conf:Math.abs(S.conf),time:Date.now(),
     why:dip?[`1H and 4H trends are both ${r.dir} (EMA50 ${buy?'above':'below'} EMA200) — trading with them`,
         `15M closed ${Math.abs(ck.zp).toFixed(1)}σ ${buy?'below':'above'} the band (RSI ${ck.rsiP.toFixed(0)}) and has now closed back inside`,
-        `Stop 2.5 × 15M ATR ($${ck.atr.toFixed(2)}). Half closes at TP1 (0.5R), the rest at the band middle`,
-        `London / New York hours · closed at market after 6 hours if neither target nor stop is hit`]
+        `Stop 2.5 × 15M ATR ($${ck.atr.toFixed(2)}). Half closes at TP1 (0.5R); the rest then trails the price by $${pl.trail.k.toFixed(2)} (2 × ATR)`,
+        `London / New York hours · closed at market after 12 hours if still open`]
       :tp?[`15M, 1H and 4H all trend ${r.dir}`,`5M pulled back (RSI ${a5.rsi.toFixed(0)}) and 1M momentum turned ${r.dir} again`,
         `Stop is 1.5 × the 15M ATR ($${a15.atr.toFixed(2)})`]
       :[`${TFS.filter(t=>S.an[t.k].dir===r.dir).length} of 6 timeframes point ${r.dir}`,
         `1M + 5M momentum aligned (RSI ${a1.rsi.toFixed(0)} / ${a5.rsi.toFixed(0)})`,
         `5M trend strength ADX ${a5.adx.toFixed(0)}, volatility ATR $${a5.atr.toFixed(2)}`,
         `Stop sits beyond the last 5M swing ${buy?'low':'high'}`]};
-  paperOpen();alertSignal();
+  paperOpen();openSave();alertSignal();
 }
 function trackSignal(){
   const s=S.sig;if(!s)return;const p=S.price,k=s.k,n=s.tp.length,fr=s.fr||[1/3,1/3,1/3];
-  while(s.hit<n&&(p-s.tp[s.hit])*k>=0){s.got=(s.got||0)+fr[s.hit]*(s.tp[s.hit]-s.entry)*k/s.dist;s.hit++;if(s.hit===1&&s.be!==false)s.sl=s.entry;if(s.hit<n){sfx('tp',s.hit);try{FX.tp(fxEl())}catch(e){}}}
-  if(s.hit===n)return closeSignal('TP'+n);
-  if((p-s.sl)*k<=0)return closeSignal(s.hit?('TP'+s.hit):'SL',s.sl);
+  const whole=fr.slice(0,n).reduce((a,b)=>a+b,0)>.999,h0=s.hit,sl1=s.sl;   // whole: the targets close the entire position
+  if((p-s.sl)*k<=0)return closeSignal(s.sl!==s.sl0&&s.trail?'TRAIL':s.hit?('TP'+s.hit):'SL',s.sl);
+  while(s.hit<n&&(p-s.tp[s.hit])*k>=0){s.got=(s.got||0)+fr[s.hit]*(s.tp[s.hit]-s.entry)*k/s.dist;s.hit++;if(s.hit===1&&s.be!==false)s.sl=s.entry;if(s.hit<n||!whole){sfx('tp',s.hit);try{FX.tp(fxEl())}catch(e){}}}
+  if(s.hit===n&&whole)return closeSignal('TP'+n);
+  // Trailing stop: once enough targets are hit, the stop follows the best price reached and never moves back.
+  if(s.trail&&s.hit>=s.trail.after){s.best=s.best==null?p:k>0?Math.max(s.best,p):Math.min(s.best,p);const ns=s.best-k*s.trail.k;if((ns-s.sl)*k>0)s.sl=ns}
   if(s.tmax&&Date.now()-s.time>=s.tmax)return closeSignal('TIME');
+  if(s.hit!==h0||Math.abs(s.sl-sl1)>s.dist*.02)openSave();
 }
 function closeSignal(res,px){
-  const s=S.sig;if(!s)return;const full=res==='TP'+s.tp.length;
+  const s=S.sig;if(!s)return;const full=res==='TP'+s.tp.length||(res==='TRAIL'&&((px??S.price)-s.entry)*s.k>0);
   sfx(full?'win':res==='SL'?'sl':'flat');
   try{if(full)FX.win(fxEl());else if(res==='SL')FX.sl(fxEl())}catch(e){}
   // R assumes a third of the position is closed at each target and the rest at breakeven once TP1 is hit.
   // Each target closes its share (fr) of the position; whatever is left closes at px (the stop) or the market price.
   const fr=s.fr||[1/3,1/3,1/3],rem=1-fr.slice(0,s.hit).reduce((a,b)=>a+b,0),R=(s.got||0)+rem*((px??S.price)-s.entry)*s.k/s.dist;
-  paperClose(s,res,R);
+  paperClose(s,res,R,px??S.price);
   S.hist.unshift({t:s.time,sym:M().name,side:s.side,entry:s.entry,res,R:+R.toFixed(2)});S.hist=S.hist.slice(0,100);
   try{localStorage.setItem('aurix_hist',JSON.stringify(S.hist))}catch(e){}
-  S.sig=null;S.cool=Date.now()+60000;renderHist();S.dirty=true;
+  S.sig=null;S.cool=Date.now()+60000;openSave();renderHist();S.dirty=true;
 }
 
 /* ---------- backtest ---------- */
@@ -728,7 +763,9 @@ async function runBacktest(){
       if(open){const k=open.k,n=open.tp.length; // the stop is checked before the targets inside one candle, the cautious assumption
         if((k>0?c.l:c.h)*k<=open.sl*k){shut(open.sl,open.hit?'TP'+open.hit:'SL',c.t);continue}
         while(open.hit<n&&(k>0?c.h:c.l)*k>=open.tp[open.hit]*k){open.got+=open.fr[open.hit]*(open.tp[open.hit]-open.entry)*k/open.dist;open.hit++;if(open.hit===1&&open.be)open.sl=open.entry}
-        if(open.hit===n)shut(open.entry,'TP'+n,c.t);else if(open.tmax&&T-open.t0>=open.tmax)shut(c.c,'TIME',c.t);
+        if(open.hit===n&&open.whole){shut(open.entry,'TP'+n,c.t);continue}
+        if(open.trail&&open.hit>=open.trail.after){const ns=(k>0?c.h:c.l)-k*open.trail.k;if((ns-open.sl)*k>0)open.sl=ns}
+        if(open.tmax&&T-open.t0>=open.tmax)shut(c.c,'TIME',c.t);
         continue}
       if(c.t<cool)continue;
       if(mk.weekend){const d=new Date(T),w=d.getUTCDay(),h=d.getUTCHours();if(w===6||(w===5&&h>=22)||(w===0&&h<23))continue}
@@ -743,7 +780,8 @@ async function runBacktest(){
         if(!ok)continue;ck=entryCheck(an,mode,e)}
       if(ck.out.length||!ck.dist)continue;
       const k=ck.up?1:-1,dist=ck.dist;
-      open={k,entry:e,dist,sl:e-k*dist,tp:ck.tp||[e+k*dist,e+k*dist*1.5,e+k*dist*2.5],fr:ck.fr||[1/3,1/3,1/3],be:ck.be!==false,tmax:ck.tmax||0,t0:T,hit:0,got:0};
+      open={k,entry:e,dist,sl:e-k*dist,tp:ck.tp||[e+k*dist,e+k*dist*1.5,e+k*dist*2.5],fr:ck.fr||[1/3,1/3,1/3],be:ck.be!==false,trail:ck.trail||null,tmax:ck.tmax||0,t0:T,hit:0,got:0};
+      open.whole=open.fr.slice(0,open.tp.length).reduce((a,b)=>a+b,0)>.999;
     }
     const n=trades.length;
     if(!n){out.textContent=`No signals in the last ${DAYS} days with this strategy.`;return}
@@ -966,7 +1004,7 @@ function renderWatch(){
     w.className='ws '+(m.sig?(m.sig.side==='BUY'?'sigb':'sigs'):closed?'':m.conf>15?'up-t':m.conf<-15?'down-t':'')}
 }
 async function boot(){
-  try{await loadLive();S.mode='live';connect()}catch(e){console.warn('Live feed unavailable, using demo data',e);startDemo()}
+  try{await loadLive();S.mode='live';openRestore();connect()}catch(e){console.warn('Live feed unavailable, using demo data',e);startDemo()}
   scan();
   setTimeout(()=>$('splash').classList.add('out'),CALM?0:700);
 }
@@ -998,6 +1036,11 @@ $('testAlert').onclick=()=>{const m=S.sound;S.sound=true;sfx('buy');S.sound=m;FX
   if(window.AurixNative)try{AurixNative.signal('AURIX test alert','Sound, vibration and notifications are working.')}catch(e){}};
 $('btRun').onclick=runBacktest;
 $('paperOn').onclick=()=>{PAPER.on=!PAPER.on;if(PAPER.on&&!PAPER.trades.length){PAPER.start=PAPER.bal=+$('bal').value||1000}paperSave();sfx('on');S.dirty=true};
+$('pMinLot').onclick=()=>{PAPER.minLot=PAPER.minLot===false;paperSave();S.dirty=true};
+$('pGuard').onclick=()=>{PAPER.guard=PAPER.guard===false;paperSave();S.dirty=true};
+$('pCsv').onclick=()=>{const t=paperCSV(),o=$('pCsvOut'),b=$('pCsv');o.value=t;o.style.display='block';o.select();
+  const done=ok=>{b.textContent=ok?'Copied ✓':'Select the text below and copy it';setTimeout(()=>b.textContent='Copy trade book (CSV)',2500)};
+  try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false))}catch(e){done(false)}};
 $('paperReset').onclick=()=>{PAPER.start=PAPER.bal=+$('bal').value||1000;PAPER.trades=[];PAPER.skip='';paperSave();S.dirty=true};
 $('clearHist').onclick=()=>{S.hist=[];try{localStorage.removeItem('aurix_hist')}catch(e){}renderHist()};
 ['bal','risk','sld','mode'].forEach(i=>$(i).addEventListener('input',()=>S.dirty=true));
@@ -1069,9 +1112,9 @@ function renderSignal(){
   $('needle').style.left=(50+Math.max(-100,Math.min(100,S.conf))/2)+'%';
   $('closeSig').style.display=s?'':'none';
   if(s){$('side').textContent=s.side;const pnl=(S.price-s.entry)*s.k;
-    $('sigsub').innerHTML=`Fired ${new Date(s.time).toLocaleTimeString()} · running <b class="${pnl>=0?'up-t':'down-t'} num">${pnl>=0?'+':''}$${pnl.toFixed(2)}</b> · R:R 1:${(Math.abs(s.tp[s.tp.length-1]-s.entry)/s.dist).toFixed(1)}`;
+    $('sigsub').innerHTML=`Fired ${new Date(s.time).toLocaleTimeString()} · running <b class="${pnl>=0?'up-t':'down-t'} num">${pnl>=0?'+':''}$${pnl.toFixed(2)}</b> · ${s.trail?(s.hit>=s.trail.after?'trailing stop active':'TP1, then trailing stop'):'R:R 1:'+(Math.abs(s.tp[s.tp.length-1]-s.entry)/s.dist).toFixed(1)}${s.back?' · restored after reload':''}`;
     const row=(cls,l,p,hit)=>`<div class="lv ${cls}${hit?' hit':''}"><b>${l}</b><span class="p">${f2(p)}</span><span class="d">${p===s.entry?'':((p-s.entry)*s.k>=0?'+':'−')+'$'+Math.abs(p-s.entry).toFixed(2)}</span><span class="st"></span></div>`;
-    put($('levels'),row('entry','ENTRY',s.entry)+row('sl',s.hit?'SL→BE':'STOP',s.sl)+s.tp.map((p,i)=>row('tp','TP'+(i+1),p,s.hit>i)).join('')+`<div class="pf">${moneyLine(s)}</div>`);
+    put($('levels'),row('entry','ENTRY',s.entry)+row('sl',s.trail&&s.sl!==s.sl0?'TRAIL STOP':s.hit&&s.be!==false?'SL→BE':'STOP',s.sl)+s.tp.map((p,i)=>row('tp','TP'+(i+1),p,s.hit>i)).join('')+`<div class="pf">${moneyLine(s)}</div>`);
     put($('why'),s.why.map(x=>`<li>${x}</li>`).join(''));
   }else{const r=reasons();$('side').textContent='WAIT';
     $('sigsub').textContent=`Bias: ${S.conf>15?'bullish':S.conf<-15?'bearish':'neutral'} · scanning for an entry`;
@@ -1113,7 +1156,7 @@ function renderHist(){
   const h=S.hist,w=h.filter(x=>x.R>0).length,l=h.filter(x=>x.R<0).length;
   $('hTot').textContent=h.length;$('hWin').textContent=w;$('hLoss').textContent=l;$('hRate').textContent=w+l?Math.round(w/(w+l)*100)+'%':'—';
   $('hist').innerHTML=h.length?h.map(x=>`<div class="h"><span>${new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><b class="s ${x.side}">${x.side}</b><span>${x.sym||'XAUUSD'} @ ${f2(x.entry)}</span><b class="r ${x.R>0?'win':x.R<0?'loss':'be'}">${x.res} ${x.R>0?'+':''}${x.R}R</b></div>`).join('')
-    :'<div class="empty">No signals yet. Each one is logged here when it closes. R counts the share of the position closed at each target: halves for Trend Dip (no breakeven move), thirds for the older modes (stop to entry after TP1).</div>';
+    :'<div class="empty">No signals yet. Each one is logged here when it closes. R counts the share of the position closed at each target: half at TP1 for Trend Dip with the rest on a trailing stop, thirds for the older modes (stop to entry after TP1).</div>';
 }
 
 /* ---------- chart ---------- */
@@ -1148,7 +1191,7 @@ function drawChart(){
   // levels
   const tag=(p,col,txt,dash)=>{const yy=Math.round(y(p))+.5;cx.strokeStyle=col;cx.lineWidth=1;cx.setLineDash(dash||[]);cx.beginPath();cx.moveTo(0,yy);cx.lineTo(W-G,yy);cx.stroke();cx.setLineDash([]);
     cx.fillStyle=col;cx.fillRect(W-G,yy-9,G,18);cx.fillStyle='#07080c';cx.fillText(txt,W-G+5,yy)};
-  if(s){tag(s.sl0,'#ff4d6d','SL '+f2(s.sl0),[5,4]);s.tp.forEach((p,i)=>tag(p,'#19e3a1','T'+(i+1)+' '+f2(p),[5,4]));tag(s.entry,'#f5c451','IN '+f2(s.entry))}
+  if(s){tag(s.sl0,'#ff4d6d','SL '+f2(s.sl0),[5,4]);if(s.sl!==s.sl0)tag(s.sl,'#ffb14d','TS '+f2(s.sl));s.tp.forEach((p,i)=>tag(p,'#19e3a1','T'+(i+1)+' '+f2(p),[5,4]));tag(s.entry,'#f5c451','IN '+f2(s.entry))}
   {const kl=keyLevels();if(kl){cx.globalAlpha=.5;for(const r of kl.L)if(r.s!=='AH'&&r.s!=='AL'&&r.p>lo&&r.p<hi)tag(r.p,'#7f8db0',r.s+' '+f2(r.p),[1,5]);cx.globalAlpha=1}}
   if(!s){const pl=plan();if(pl){cx.globalAlpha=.45;const ln=(p,col,t)=>{if(p>lo&&p<hi)tag(p,col,t,[2,6])};ln(pl.sl,'#ff4d6d','SL?');pl.tp.forEach((p,i)=>ln(p,'#19e3a1','T'+(i+1)+'?'));cx.globalAlpha=1}}
   if(S.price!=null){const up=S.prev==null||S.price>=S.prev;tag(S.price,up?'#19e3a1':'#ff4d6d',f2(S.price),[2,3])}
