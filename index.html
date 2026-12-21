@@ -369,6 +369,24 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
 .izch i{position:absolute;top:5px;width:3px;height:26px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 14px 2px #fff;transition:left .35s}
 #izState{margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#0b0e14;font-size:12.5px;font-weight:700}
 #izNote{font-size:11px;color:var(--mute);margin-top:9px;line-height:1.5}
+
+/* ---------- command centre scoreboard ---------- */
+#cmdz{border:1px solid var(--gold);box-shadow:0 0 30px rgba(245,196,81,.10);padding-bottom:12px}
+.cmdhd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.cmdhd b{font:800 13px var(--mono);letter-spacing:.08em;color:var(--gold2)}
+#cmdPx{margin-left:auto;font:800 20px var(--mono)}
+.cmdwrap{overflow-x:auto;border:1px solid var(--golddim);border-radius:9px}
+table.cmd{width:100%;border-collapse:collapse;font-size:12px;min-width:470px}
+table.cmd th,table.cmd td{padding:6px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;white-space:nowrap;font-family:var(--mono)}
+table.cmd th{color:var(--gold2);font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;background:#0d1017;font-family:inherit}
+table.cmd td:first-child,table.cmd th:first-child{text-align:left;font-family:inherit;font-weight:600}
+table.cmd tr:last-child td{border-bottom:none}table.cmd td:last-child,table.cmd th:last-child{border-right:none}
+table.cmd tr.best td{background:rgba(245,196,81,.16)}table.cmd tr.best td:first-child{color:var(--gold2)}
+table.cmd tr.grp td{background:#0d1017;color:var(--mute);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:4px 8px}
+table.cmd .g{color:var(--up)}table.cmd .r{color:var(--down)}table.cmd .m{color:var(--mute)}
+table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background:var(--up)}table.cmd td.side.SELL{background:var(--down)}table.cmd td.side.FLAT{background:#1a2030;color:var(--mute)}
+#cmdVerdict{font-size:12px;line-height:1.5;margin-top:9px;color:var(--text)}
+#cmdNote{font-size:11px;color:var(--mute);margin-top:7px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -490,6 +508,15 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
       </div>
     </section>
 
+
+    <section class="panel" id="cmdz">
+      <div class="cmdhd"><b>AURIX COMMAND</b><span id="cmdSym" style="font-size:12px;color:var(--mute)"></span><span id="cmdPx"></span></div>
+      <div class="cmdwrap"><table class="cmd" id="cmdTable"></table></div>
+      <div id="cmdVerdict"></div>
+      <div class="cmdwrap" style="margin-top:9px"><table class="cmd" id="cmdLive"></table></div>
+      <div style="margin-top:9px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="cmdRun">Re-run the 90-day test</button><span id="cmdStatus" style="font-size:11.5px;color:var(--mute)"></span></div>
+      <div id="cmdNote">Every row is replayed on the last 90 days of live 15M candles with a $0.30 cost per trade. R is the result in units of the money risked. “Last 45d” is the average of the most recent half, to show whether a result is holding up. Trend Dip here is replayed on 15M candles, so it can differ slightly from the 1-minute backtest further down. Fibonacci rows assume half is closed at target 1; channel rows use a 1.5 × ATR stop and 3 × ATR target. Past results do not predict future ones. Not financial advice.</div>
+    </section>
 
     <section class="panel s0" id="sniper">
       <h2>Sniper entry · pullback → reversal <span class="right" id="snSide"></span></h2>
@@ -992,7 +1019,7 @@ function isoAt(c,e,per,sig){const G=ISO.grp;if(e<G*per)return null;const g=[],H=
   const ln=(p1,x1,p2,x2)=>x=>x1===x2?p1:Math.exp(Math.log(p1)+(Math.log(p2)-Math.log(p1))*(x-x1)/(x2-x1));
   const fu=dir===1?ln(H[lh],X[lh],H[hh],X[hh]):dir===-1?ln(H[hh],X[hh],H[lh],X[lh]):()=>H[hh],
         fl=dir===1?ln(L[ll],X[ll],L[hl],X[hl]):dir===-1?ln(L[hl],X[hl],L[ll],X[ll]):()=>L[ll];
-  return{dir,ang,seg,up:fu(e),lo:fl(e),up7:fu(e+7),lo7:fl(e+7)}}
+  return{dir,ang,seg,up:fu(e),lo:fl(e),up7:fu(e+7),lo7:fl(e+7),fu,fl,x0:X[seg],e}}
 // one step of the breakout / retest state machine; returns the event that happened on this candle, if any
 function isoStep(st,r,close,sig){st.reset=false;if(!r||r.up==null||r.lo==null)return null;
   const up=r.up,lo=r.lo,ext=up>lo?(Math.log(close)-Math.log(lo))/(Math.log(up)-Math.log(lo)):.5,dU=Math.abs(Math.log(close)-Math.log(up))/sig,dD=Math.abs(Math.log(close)-Math.log(lo))/sig;
@@ -1010,11 +1037,13 @@ function isoVotes(c,e,sig){let u=0,d=0,f=0;const v=ISO.scales.map(p=>{const r=is
 function isoRun(c,wantEvents){const n=c.length,s0=ISO.grp*ISO.per+ISO.sl+1;if(n<s0+5)return null;
   const st={s:0,conf:false,dist:false,gap:false,bo:null,rt:null,prev:0,ret:0,reset:false,ext:.5,dU:0,dD:0},evs=[];let r=null,sig=1e-10;
   for(let e=s0;e<n;e++){sig=yzSigma(c,e,ISO.sl);r=isoAt(c,e,ISO.per,sig);const ev=isoStep(st,r,c[e].c,sig);
-    if(wantEvents&&ev&&ev.t!=='reset'&&ev.t!=='fail'){const k=isoVotes(c,e,sig);evs.push({i:e,t:ev.t,dir:Math.sign(ev.dir),agree:ev.dir>0?k.u:k.d})}}
+    if(wantEvents&&ev&&ev.t!=='reset'&&ev.t!=='fail'){const k=isoVotes(c,e,sig);evs.push({i:e,t:ev.t,dir:Math.sign(ev.dir),agree:ev.dir>0?k.u:k.d})}
+    // channel bounce (own definition): inside a trending channel, a candle pokes through the trend-side boundary and closes back inside, in the trend direction
+    else if(wantEvents&&!ev&&st.s===0&&r&&r.up!=null&&r.dir!==0){const k=c[e];if(r.dir===-1?(k.h>=r.up&&k.c<r.up&&k.c<k.o):(k.l<=r.lo&&k.c>r.lo&&k.c>k.o))evs.push({i:e,t:'bn',dir:r.dir,agree:0})}}
   return{r,st,sig,votes:isoVotes(c,n-1,sig),evs,last:c[n-1],n}}
 const ISOC={};
-function isoLive(){const tf=TFS.find(x=>x.k===FIBTF),all=S.c[FIBTF];if(!all||all.length<120)return null;
-  const c=closedOf(all,tf.ms,Date.now()),key=SYMBOL+FIBTF,lt=c.length?c[c.length-1].t:0,m=ISOC[key];if(m&&m.lt===lt)return m.v;
+function isoLive(tk=FIBTF){const tf=TFS.find(x=>x.k===tk),all=S.c[tk];if(!all||all.length<120)return null;
+  const c=closedOf(all,tf.ms,Date.now()),key=SYMBOL+tk,lt=c.length?c[c.length-1].t:0,m=ISOC[key];if(m&&m.lt===lt)return m.v;
   const v=isoRun(c,false);ISOC[key]={lt,v};return v}
 function renderIso(){
   const box=$('isoz');if(!box)return;
@@ -1060,6 +1089,75 @@ async function isoTest(){
     out.innerHTML=`<b style="color:${bo.avg>=0?'var(--up)':'var(--down)'}">${M().name} ${FIBTF.toUpperCase()}, last ${(c.length*tf.ms/864e5).toFixed(0)} days.</b><br>Breakout: ${fm(bo)}.<br>Breakout with 5/6 or 6/6 scales agreeing: ${fm(bo5)}.<br>Confirmed breakout (after a retest): ${fm(cf)}.<br>Retest entry: ${fm(rt)}.<br>Entry at the next candle's open, stop 1.5 × ATR, target 3 × ATR, $${ISO.cost.toFixed(2)} cost a trade. Past results do not predict future ones.`}
   catch(e){out.textContent='Test failed: '+(e&&e.message||e)}finally{btn.disabled=false}
 }
+/* ---------- command centre: every model replayed on the same 90 days of live 15M candles ---------- */
+const CMD={},CMDAUTO={};let CMDBUSY=false;
+async function cmdRun(){
+  if(CMDBUSY)return;CMDBUSY=true;const sym=SYMBOL,D=864e5,st=$('cmdStatus');if(st)st.textContent='Downloading 90 days of candles…';
+  try{const to=Math.floor(Date.now()/9e5)*9e5,from=to-90*D;
+    const [c15,c1h,c4h,c1d]=await inMarket(sym,()=>Promise.all([fetchRange(sym,'15m',9e5,to-96*D,to),fetchRange(sym,'1h',36e5,to-125*D,to),fetchRange(sym,'4h',144e5,to-200*D,to),fetchRange(sym,'1d',D,to-420*D,to)]));
+    if(c15.length<3000)throw new Error('not enough history ('+c15.length+' candles)');
+    if(st)st.textContent='Replaying…';await new Promise(r=>setTimeout(r,30));
+    const A=atr(c15),cl=c15.map(x=>x.c),dcl=c1d.map(x=>x.c),d50=ema(dcl,50),d200=ema(dcl,200),
+      dUp=T=>{for(let q=c1d.length-1;q>=0;q--)if(c1d[q].t+D<=T)return q<200?null:d50[q]>d200[q];return null};
+    //--- Trend Dip signals (the live rule itself, judged at each 15M close)
+    const sigs=[];let p1=0,p4=0;
+    const wk=T=>{if(!MARKETS[sym].weekend)return false;const d=new Date(T),w=d.getUTCDay(),h=d.getUTCHours();return w===6||(w===5&&h>=22)||(w===0&&h<23)};   // spot gold is shut at weekends; the live scanner skips them too
+    for(let i=60;i<c15.length-1;i++){if(c15[i].t<from||wk(c15[i].t+9e5))continue;
+      let m=0;for(let j=i-20;j<i;j++)m+=cl[j];m/=20;let v=0;for(let j=i-20;j<i;j++)v+=(cl[j]-m)**2;if(Math.abs((cl[i-1]-m)/(Math.sqrt(v/20)||1e-9))<=DIP.z)continue;
+      const T=c15[i].t+9e5;while(p1<c1h.length&&c1h[p1].t+36e5<=T)p1++;while(p4<c4h.length&&c4h[p4].t+144e5<=T)p4++;if(p1<210||p4<210)continue;
+      const ck=dipCheck(c15.slice(Math.max(0,i-399),i+1),c1h.slice(Math.max(0,p1-600),p1),c4h.slice(Math.max(0,p4-600),p4),cl[i],T);if(ck.out.length)continue;
+      const dir=ck.up?1:-1,vt=isoVotes(c15,i,yzSigma(c15,i,ISO.sl)),du=dUp(T);sigs.push({i,dir,atr:ck.atr,slow:vt.v.slice(3).filter(x=>x===dir).length,daily:du==null?null:du===ck.up})}
+    const simDip=flt=>{const tr=[];let free=0,last=null;
+      for(const s of sigs){if(s.i<free||!flt(s)||s.i+1>=c15.length)continue;const e=c15[s.i+1].o,k1=s.dir,dist=DIP.slA*s.atr,tk=DIP.trA*s.atr,t1=e+k1*dist*DIP.t1,maxJ=s.i+Math.round(DIP.tmax/9e5);
+        let sl=e-k1*dist,hit=false,best=e,R=null,res='',j=s.i+1;
+        for(;j<c15.length;j++){const k=c15[j],adv=k1===1?k.l:k.h,fav=k1===1?k.h:k.l;
+          if((adv-sl)*k1<=0){R=hit?.5*DIP.t1+.5*(sl-e)*k1/dist:-1;res=hit?'TRAIL':'SL';break}
+          if(!hit&&(fav-t1)*k1>=0){hit=true;best=t1}
+          if(hit){if((fav-best)*k1>0)best=fav;const ns=best-k1*tk;if((ns-sl)*k1>0)sl=ns}
+          if(j>=maxJ){R=(hit?.5*DIP.t1:0)+(hit?.5:1)*(k.c-e)*k1/dist;res='TIME';break}}
+        last={side:k1===1?'BUY':'SELL',entry:e,sl:e-k1*dist,tp:t1,status:R==null?'OPEN':res,t:c15[s.i+1].t};
+        if(R==null)break;tr.push({R:R-FIB.cost/dist,hit,res,t:c15[s.i].t});free=j}
+      return{tr,last}};
+    const isoSim=(evs,flt)=>{const tr=[];let free=0;for(const e of evs){if(!flt(e)||e.i+1>=c15.length||e.i<free||c15[e.i].t<from||wk(c15[e.i].t+9e5))continue;const en=c15[e.i+1].o,risk=ISO.slA*A[e.i],sl=en-e.dir*risk,tp=en+e.dir*ISO.tpA*A[e.i];let R=null,j=e.i+1;
+        for(;j<c15.length&&j<=e.i+ISO.maxBars;j++){const k=c15[j];if(e.dir===1?k.l<=sl:k.h>=sl){R=-1;break}if(e.dir===1?k.h>=tp:k.l<=tp){R=ISO.tpA/ISO.slA;break}}
+        if(R==null){if(j>=c15.length)continue;R=(c15[j].c-en)*e.dir/risk}tr.push({R:R-ISO.cost/risk,hit:R>0,res:R>0?'T2':'SL',t:c15[e.i].t});free=j}return tr};
+    const d0=simDip(()=>true),d1=simDip(s=>s.slow===3),d2=simDip(s=>s.daily===true),fv=fibRun(c15),ft=fv.trades.filter(x=>x.t>=from),iv=isoRun(c15,true),half=to-45*D,
+      row=(name,tr,grp)=>{const a=fibStats(tr),b=fibStats(tr.filter(x=>x.t>=half));return{name,grp,n:a.n,win:a.win,pf:a.pf,net:a.sum,avg:a.avg,n2:b.n,avg2:b.avg}};
+    CMD[sym]={at:Date.now(),days:Math.round((to-Math.max(from,c15[0].t))/D),last:d0.last,rows:[
+      row('Trend Dip',d0.tr,'Trend Dip · the rule the EA trades'),row('+ slow scales 19·29·47 agree',d1.tr),row('+ daily trend agrees',d2.tr),
+      row('Pullback',ft.filter(x=>x.tag.startsWith('Pullback')),'Fibonacci zones'),row('Reversal 1',ft.filter(x=>x.tag.startsWith('Reversal 1'))),row('Reversal 2',ft.filter(x=>x.tag.startsWith('Reversal 2'))),
+      row('Breakout',isoSim(iv.evs,e=>e.t==='bo'),'Isotropic channel'),row('Confirmed breakout',isoSim(iv.evs,e=>e.t==='conf')),row('Retest',isoSim(iv.evs,e=>e.t==='rt')),row('Channel bounce',isoSim(iv.evs,e=>e.t==='bn'))]};
+    if(st)st.textContent='Tested '+new Date().toISOString().slice(11,16)+' UTC'}
+  catch(e){if(st)st.textContent='Test failed: '+(e&&e.message||e)}finally{CMDBUSY=false;S.dirty=true}
+}
+function renderCmd(){
+  const box=$('cmdz');if(!box||S.price==null)return;
+  $('cmdSym').textContent=M().name+' · 15M · last 90 days';const up=S.prev==null||S.price>=S.prev,px=$('cmdPx');px.textContent=(up?'▲ ':'▼ ')+f2(S.price);px.style.color=up?'var(--up)':'var(--down)';
+  const d=CMD[SYMBOL];
+  if(!d&&!CMDBUSY&&!CMDAUTO[SYMBOL]&&S.mode==='live'&&S.c['15m']&&S.c['15m'].length>100){CMDAUTO[SYMBOL]=1;setTimeout(cmdRun,3500)}
+  const sg=(x,dp,suf)=>x==null||!isFinite(x)?'<span class="m">—</span>':`<span class="${x>0?'g':x<0?'r':'m'}">${x>0?'+':''}${x.toFixed(dp)}${suf}</span>`;
+  let h='<tr><th>Signal model</th><th>Trades</th><th>Win %</th><th>PF</th><th>Net</th><th>Avg / trade</th><th>Last 45d</th></tr>';
+  if(!d)h+=`<tr><td colspan="7" class="m" style="text-align:center;padding:16px">${CMDBUSY?'Testing every model on 90 days of live candles…':'Waiting for the live feed…'}</td></tr>`;
+  else{const ok=d.rows.filter(r=>r.n>=20),best=ok.length?ok.reduce((a,b)=>b.avg>a.avg?b:a):null;
+    for(const r of d.rows){if(r.grp)h+=`<tr class="grp"><td colspan="7">${r.grp}</td></tr>`;
+      h+=`<tr class="${r===best&&r.avg>0?'best':''}"><td>${r.name}</td><td>${r.n}</td><td>${r.n?r.win.toFixed(1)+'%':'—'}</td><td>${r.n?`<span class="${r.pf>=1?'g':'r'}">${isFinite(r.pf)?r.pf.toFixed(2):'∞'}</span>`:'—'}</td><td>${r.n?sg(r.net,1,' R'):'—'}</td><td>${r.n?sg(r.avg,3,' R'):'—'}</td><td>${r.n2?sg(r.avg2,2,' R')+` <span class="m">(${r.n2})</span>`:'—'}</td></tr>`}
+    const a=d.rows[0],b=d.rows[1],c=d.rows[2],cmp=(x,nm)=>x.n===a.n?`${nm}: removed no trades, so no change`:x.n<15?`${nm}: only ${x.n} trades, too few to judge`:`${nm}: ${x.win.toFixed(0)}% wins, ${(x.avg>=0?'+':'')+x.avg.toFixed(2)}R (${x.n} trades) — ${x.avg>a.avg+.03?'better':x.avg<a.avg-.03?'worse':'about the same'}`;
+    $('cmdVerdict').innerHTML=(best&&best.avg>0?`<b style="color:var(--gold2)">Best on this window: ${best.name}</b> — ${best.win.toFixed(0)}% wins, ${(best.avg>=0?'+':'')+best.avg.toFixed(2)}R a trade over ${best.n} trades.`:'<b style="color:var(--down)">No model with 20 or more trades was profitable on this window.</b>')+
+      `<br>Filters on Trend Dip (${a.win.toFixed(0)}% wins, ${(a.avg>=0?'+':'')+a.avg.toFixed(2)}R, ${a.n} trades) → ${cmp(b,'slow-scale agreement')}; ${cmp(c,'daily trend')}.`}
+  put($('cmdTable'),h);
+  // live rows
+  const s=S.sig,L=d&&d.last,left=9e5-(Date.now()%9e5),iz=isoLive('15m'),hd=a=>'<tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr>',td=a=>'<tr>'+a.join('')+'</tr>',c=(x,cl)=>`<td${cl?` class="${cl}"`:''}>${x}</td>`;
+  let g=hd(['Last Trend Dip','Entry','Stop loss','Target 1','Status','Opened (UTC)'])+(L?td([c(L.side+(L.side==='BUY'?' ▲':' ▼'),'side '+L.side),c(f2(L.entry)),c(f2(L.sl),'r'),c(f2(L.tp),'g'),c(L.status,'m'),c(new Date(L.t).toISOString().slice(5,16).replace('T',' '),'m')]):td([c('—','side FLAT'),c('—'),c('—'),c('—'),c(d?'none in 90 days':'…','m'),c('—')]));
+  g+=hd(['Live','Price now','To stop','To target','Result now','Bar closes in']);
+  if(s){const k1=s.side==='BUY'?1:-1,nx=s.tp[Math.min(s.hit||0,s.tp.length-1)],rr=(S.price-s.entry)*k1/(s.dist||1);g+=td([c(s.side+(k1===1?' ▲':' ▼'),'side '+s.side),c(f2(S.price),k1*(S.price-s.entry)>=0?'g':'r'),c('$'+Math.abs(S.price-s.sl).toFixed(2),'r'),c('$'+Math.abs(nx-S.price).toFixed(2),'g'),c((rr>=0?'+':'')+rr.toFixed(2)+' R',rr>=0?'g':'r'),c(Math.floor(left/6e4)+':'+String(Math.floor(left%6e4/1e3)).padStart(2,'0'))])}
+  else g+=td([c('FLAT','side FLAT'),c(f2(S.price),up?'g':'r'),c('—'),c('—'),c('—'),c(Math.floor(left/6e4)+':'+String(Math.floor(left%6e4/1e3)).padStart(2,'0'))]);
+  g+=hd(['Channel','Ceiling','Floor','Position','Trend','Agreement']);
+  if(iz&&iz.r&&iz.r.up!=null){const r=iz.r,stt=iz.st,k=iz.votes,ad=k.u>k.d?1:k.d>k.u?-1:0,ac=ad===1?k.u:ad===-1?k.d:k.f,ext=r.up>r.lo?(Math.log(S.price)-Math.log(r.lo))/(Math.log(r.up)-Math.log(r.lo)):.5,cl=x=>x===1?'g':x===-1?'r':'m';
+    g+=td([c(stt.s===1?'Breakout up':stt.s===2?'Retest up':stt.s===-1?'Breakout down':stt.s===-2?'Retest down':'Inside channel',stt.s>0?'g':stt.s<0?'r':''),c(f2(r.up)),c(f2(r.lo)),c(Math.round(ext*100)+'%'),c((r.dir===1?'▲ UP ':r.dir===-1?'▼ DOWN ':'◈ RANGE ')+(r.ang>=0?'+':'')+r.ang.toFixed(1)+'°',cl(r.dir)),c(ac+'/6 '+(ad===1?'UP':ad===-1?'DOWN':'RANGE'),cl(ad))])}
+  else g+=td([c('…','m'),c('—'),c('—'),c('—'),c('—'),c('—')]);
+  put($('cmdLive'),g);
+}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='cmdRun'){delete CMD[SYMBOL];cmdRun();S.dirty=true}});
 function reasons(){
   const ck=liveCheck();if(!ck)return{ok:false,out:['Loading candles…']};const out=ck.out.slice();
   if(S.mode==='live'&&marketClosed())out.unshift('Spot gold is closed for the weekend — signals are paused until it reopens (Sunday 23:00 UTC)');
@@ -1505,7 +1603,7 @@ function render(){
     el.querySelector('.ax').textContent=a.adx.toFixed(1);el.querySelector('.mc').textContent=(a.hist>0?'▲ ':'▼ ')+Math.abs(a.hist).toFixed(2);
     el.querySelector('.at').textContent='$'+a.atr.toFixed(2);const q=el.querySelector('.stt');q.textContent=a.st;q.className='stt '+a.stc}
   renderStruct();renderLevels();
-  renderWatch();renderSignal();renderSniper();renderFib();renderIso();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
+  renderWatch();renderSignal();renderCmd();renderSniper();renderFib();renderIso();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
 }
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 /* ---------- key levels: highs and lows ---------- */
@@ -1625,6 +1723,20 @@ function drawChart(){
   const tag=(p,col,txt,dash)=>{const yy=Math.round(y(p))+.5;cx.strokeStyle=col;cx.lineWidth=1;cx.setLineDash(dash||[]);cx.beginPath();cx.moveTo(0,yy);cx.lineTo(W-G,yy);cx.stroke();cx.setLineDash([]);
     cx.fillStyle=col;cx.fillRect(W-G,yy-9,G,18);cx.fillStyle='#07080c';cx.fillText(txt,W-G+5,yy)};
   if(s){tag(s.sl0,'#ff4d6d','SL '+f2(s.sl0),[5,4]);if(s.sl!==s.sl0)tag(s.sl,'#ffb14d','TS '+f2(s.sl));s.tp.forEach((p,i)=>tag(p,'#19e3a1','T'+(i+1)+' '+f2(p),[5,4]));tag(s.entry,'#f5c451','IN '+f2(s.entry))}
+  if(S.chartTf===FIBTF){cx.save();cx.beginPath();cx.rect(0,T,W-G,H-T-B);cx.clip();
+    const iz=isoLive(),fz=fibLive();
+    if(iz&&iz.r&&iz.r.up!=null&&iz.r.fu){const r=iz.r,col=r.dir===1?'25,227,161':r.dir===-1?'255,77,109':'139,150,176',a=Math.max(st,r.x0),b=r.e,pe=r.e+7,pts=(f,i0,i1)=>{const o=[];for(let i=i0;i<=i1;i++)o.push([x(i),y(f(i))]);return o};
+      const U=pts(r.fu,a,b),Lw=pts(r.fl,a,b);if(U.length>1){cx.fillStyle=`rgba(${col},.10)`;cx.beginPath();U.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));for(let i=Lw.length-1;i>=0;i--)cx.lineTo(Lw[i][0],Lw[i][1]);cx.closePath();cx.fill();
+        cx.strokeStyle=`rgba(${col},.95)`;cx.lineWidth=2;for(const P of [U,Lw]){cx.beginPath();P.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke()}
+        cx.setLineDash([2,4]);for(const f of [r.fu,r.fl]){cx.beginPath();cx.moveTo(x(b),y(f(b)));cx.lineTo(x(pe),y(f(pe)));cx.stroke()}cx.setLineDash([]);cx.lineWidth=1}}
+    if(fz&&fz.P){const q=fz.P,xa=Math.max(0,x(Math.max(st,q.bb))-bw/2),act=q.active?1:.35;
+      for(const z of [[q.pb,'41,98,255','Pullback 0.5–0.618'],[q.r1,'245,124,0','Reversal 1 · 1.414–1.618'],[q.r2,'176,79,208','Reversal 2 · 2.0–2.272']]){const y1=y(z[0][1]),y2=y(z[0][0]);
+        cx.fillStyle=`rgba(${z[1]},${.16*act})`;cx.fillRect(xa,y1,W-G-xa,y2-y1);cx.strokeStyle=`rgba(${z[1]},${.7*act})`;cx.strokeRect(xa+.5,y1+.5,W-G-xa-1,y2-y1-1);cx.fillStyle=`rgba(${z[1]},${act})`;cx.fillText(z[2],xa+6,(y1+y2)/2)}
+      if(q.ba>=st-200){cx.strokeStyle='rgba(180,188,205,.8)';cx.setLineDash([6,4]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x(q.ba),y(q.a));cx.lineTo(x(q.bb),y(q.b));cx.stroke();cx.setLineDash([]);cx.lineWidth=1;
+        cx.fillStyle='#b4bccd';cx.fillText('A',x(q.ba)-3,y(q.a)+(q.dir===1?12:-12));cx.fillText('B',x(q.bb)-3,y(q.b)+(q.dir===1?-12:12))}
+      const tr=fz.trade;if(tr){const xe=Math.max(0,x(Math.max(st,tr.bar))-bw/2);cx.fillStyle='rgba(255,77,109,.13)';cx.fillRect(xe,Math.min(y(tr.entry),y(tr.sl0)),W-G-xe,Math.abs(y(tr.sl0)-y(tr.entry)));
+        cx.fillStyle='rgba(25,227,161,.11)';cx.fillRect(xe,Math.min(y(tr.entry),y(tr.t2)),W-G-xe,Math.abs(y(tr.t2)-y(tr.entry)));cx.fillStyle='#e2e8f5';cx.fillText('Fib '+tr.tag,xe+6,y(tr.entry)-8)}}
+    cx.restore()}
   {const iz=S.chartTf===FIBTF?isoLive():null;if(iz&&iz.r&&iz.r.up!=null){cx.globalAlpha=.8;const cl=iz.r.dir===1?'#19e3a1':iz.r.dir===-1?'#ff4d6d':'#8b96b0';if(iz.r.up>lo&&iz.r.up<hi)tag(iz.r.up,cl,'Ch ceiling '+f2(iz.r.up),[7,3]);if(iz.r.lo>lo&&iz.r.lo<hi)tag(iz.r.lo,cl,'Ch floor '+f2(iz.r.lo),[7,3]);cx.globalAlpha=1}}
   {const fz=S.chartTf===FIBTF?fibLive():null;if(fz&&fz.P&&fz.P.active){const q=fz.P;cx.globalAlpha=.75;for(const r of [[q.pb,'#5b86ff','Fib PB'],[q.r1,'#f59a3c','Fib R1'],[q.r2,'#c77be6','Fib R2']])for(const x of r[0])if(x>lo&&x<hi)tag(x,r[1],r[2]+' '+f2(x),[3,3]);cx.globalAlpha=1}}
   {const kl=keyLevels();if(kl){cx.globalAlpha=.5;for(const r of kl.L)if(r.s!=='AH'&&r.s!=='AL'&&r.p>lo&&r.p<hi)tag(r.p,'#7f8db0',r.s+' '+f2(r.p),[1,5]);cx.globalAlpha=1}}
