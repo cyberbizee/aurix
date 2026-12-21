@@ -316,6 +316,39 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
 .snrow.go{border-color:var(--up)}.snrow.go i{color:var(--up)}
 #snNote{font-size:11px;color:var(--mute);margin-top:10px;line-height:1.5}
 .sigfoot select{min-width:0;max-width:100%;flex:1 1 180px;text-overflow:ellipsis}
+
+/* ---------- Fibonacci pullback / reversal panel ---------- */
+#fibz{border-color:#27304a}
+#fibz.live{border-color:var(--gold);animation:snArm 1.2s ease-in-out infinite}
+.fzhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#fzBias{font-size:22px;font-weight:900;letter-spacing:.08em}
+#fzSub{font-size:12px;color:var(--mute);line-height:1.45;margin-top:3px}
+.fztf{margin-left:auto;display:flex;gap:4px}.fztf button{font-size:10px;padding:4px 9px}.fztf button.on{border-color:var(--gold);color:var(--gold2)}
+.fzgrid{display:grid;grid-template-columns:118px 1fr;gap:12px;margin-top:12px}
+@media(max-width:520px){.fzgrid{grid-template-columns:96px 1fr;gap:9px}}
+.fzlad{position:relative;min-height:300px;border:1px solid var(--line);border-radius:10px;background:#090c12;overflow:hidden}
+.fzlad div{position:absolute;left:0;right:0}
+.fzlad .z{opacity:.9;border-top:1px solid;border-bottom:1px solid}
+.fzlad .z.pb{background:rgba(41,98,255,.22);border-color:#2962ff}.fzlad .z.r1{background:rgba(245,124,0,.2);border-color:#f57c00}.fzlad .z.r2{background:rgba(142,36,170,.24);border-color:#b04fd0}
+.fzlad .z.hot{animation:fzhot 1s ease-in-out infinite}@keyframes fzhot{50%{filter:brightness(1.9)}}
+.fzlad .z b{position:absolute;left:5px;top:50%;transform:translateY(-50%);font:700 9px var(--mono);letter-spacing:.06em;color:#fff;white-space:nowrap}
+.fzlad .ln{height:0;border-top:1px dashed #5b6684}.fzlad .ln b{position:absolute;right:4px;top:-11px;font:normal 9px var(--mono);color:var(--mute)}
+.fzlad .ln.sl{border-top:1px solid var(--down)}.fzlad .ln.tp{border-top:1px solid var(--up)}.fzlad .ln.en{border-top:1px dotted #fff}
+.fzlad .px{height:2px;background:#fff;box-shadow:0 0 12px 2px #fff;transition:top .35s;z-index:3}.fzlad .px b{position:absolute;right:4px;top:-13px;font:700 10px var(--mono);color:#fff;background:#090c12;padding:0 3px;border-radius:3px}
+.fzcard{border:1px solid var(--line);border-radius:10px;background:#0b0e14;padding:9px 10px;margin-bottom:7px;font-size:12px}
+.fzcard h4{margin:0 0 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.fzcard h4 em{font-style:normal;font-size:9.5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.fzcard.pb h4{color:#7ea2ff}.fzcard.r1 h4{color:#ffa94d}.fzcard.r2 h4{color:#d08cf0}
+.fzcard.hot{border-color:var(--gold);box-shadow:0 0 18px rgba(245,196,81,.2)}.fzcard.hot h4 em{color:#07080c;background:var(--gold);border-color:var(--gold);font-weight:800}
+.fzcard.off{opacity:.55}
+.fzcard p{margin:3px 0 0;color:var(--mute);line-height:1.45}
+.fzcard .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
+.fzcard .kv span{font-size:9px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}.fzcard .kv b{display:block;font:700 12.5px var(--mono);margin-top:1px}
+#fzTrade{border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12px;background:#0b0e14}
+#fzTrade.on{border-color:var(--gold)}
+.fzstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.fzstats div{border:1px solid var(--line);border-radius:9px;padding:7px 8px;background:#0b0e14}.fzstats span{font-size:9px;letter-spacing:.1em;color:var(--mute)}.fzstats b{display:block;font:700 15px var(--mono);margin-top:2px}
+#fzNote{font-size:11px;color:var(--mute);margin-top:9px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -449,6 +482,18 @@ body::before{background-size:140% 140%,150% 150%,auto;animation:aurora 18s ease-
       <div class="snlad" id="snLad"></div>
       <div id="snRows"></div>
       <div id="snNote">The exact prices of the Trend Dip rule, worked out live on every tick. In a 150-day test on gold that rule won 80% of 61 trades (after a $0.30 spread; almost all were sells in a falling market, so a rising market is untested). This panel shows where and when the entry is; it does not change those odds. Past results do not promise future ones. Not financial advice.</div>
+    </section>
+
+    <section class="panel" id="fibz">
+      <h2>Fibonacci pullback &amp; reversal zones <span class="right" id="fzTag"></span></h2>
+      <div class="fzhead">
+        <div><div id="fzBias">LOADING</div><div id="fzSub">Loading candles…</div></div>
+        <div class="fztf" id="fzTf"></div>
+      </div>
+      <div class="fzgrid"><div class="fzlad" id="fzLad"></div><div><div id="fzCards"></div><div id="fzTrade"></div></div></div>
+      <div class="fzstats" id="fzStats"></div>
+      <div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="fzTest">Test this model on 90 days of live history</button><span id="fzTestOut" style="font-size:11.5px;color:var(--mute);line-height:1.5"></span></div>
+      <div id="fzNote">A swing is confirmed once price closes 2 × ATR away from an extreme. The last qualified A→B swing is mapped into a pullback zone (0.5–0.618) and two reversal zones (1.414–1.618 and 2.0–2.272). Entries are modelled at the next candle's open after a confirming close; stops sit beyond the zone's extreme plus 0.25 ATR; the stop moves to break-even after target 1. This is a map with modelled levels, not a tested edge: in my earlier research Fibonacci pullback entries did not beat costs on gold. Use the test button to see current numbers. Model ported from “Fibonacci Pullback and Reversal Zones” by BullByte (MPL 2.0). Not financial advice.</div>
     </section>
 
     <section class="panel" id="paper">
@@ -730,6 +775,167 @@ function renderSniper(){
   else h+=`<div class="snrow"><span>If it fired at this price<small>stop ${DIP.slA} × 15M ATR (${$d(q.dist)}) · half off at ${DIP.t1}R, rest trails ${DIP.trA} × ATR</small></span><b>${f2(e)}</b><i>SL ${f2(sl)}<br>TP1 ${f2(t1)}</i></div>`;
   put($('snRows'),h);
 }
+/* ---------- Fibonacci Pullback and Reversal Zones ----------
+   JavaScript port of the swing / zone / modelled-trade logic of the TradingView script
+   "Fibonacci Pullback and Reversal Zones [BullByte]" (c) BullByte, Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/
+   Default settings of that script: Balanced swings (2.0 ATR), Zone Reclaim / Zone Rejection confirmation, structure stops,
+   Fibonacci targets, break-even after target 1, breakout signals off. This section is covered by the MPL 2.0. */
+const FIB={rev:2,minImp:1,minEff:.15,maxBars:800,pb:[.5,.618],r1:[1.414,1.618],r2:[2,2.272],pbT:[1,1.272],r1T:[1,.618],r2T:[1.618,1],
+  buf:.25,accept:2,pbExp:30,revExp:100,rr:1,cost:.3};
+function fibRun(c){
+  const n=c.length;if(n<60)return null;
+  const A=atr(c,14),path=new Array(n).fill(0);for(let i=1;i<n;i++)path[i]=path[i-1]+Math.abs(c[i].c-c[i-1].c);
+  let tDir=1,tExt=null,tBar=0,tAtr=0,tPath=0,ls=null,sHi=null,sLo=null,built=false,P=null;
+  let pb={st:6},r1={st:6,acc:0},r2={st:6,acc:0},trade=null,pend=null,status='Waiting for setup';const trades=[],sigs=[];
+  const closeT=(res,i,px)=>{const t=trade,risk=Math.abs(t.entry-t.sl0)||1e-9,rr1=Math.abs(t.t1-t.entry)/risk,rr2=Math.abs(t.t2-t.entry)/risk;
+    // result in R, assuming half is closed at target 1 and half runs to target 2 / break-even / the exit
+    let R=res==='SL'?-1:res==='BE'?.5*rr1:res==='T2'?.5*rr1+.5*rr2:(t.hit?.5*rr1+.5*(px-t.entry)*t.dir/risk:(px-t.entry)*t.dir/risk);
+    R-=FIB.cost/risk;trades.push({t:t.t,t1:c[i].t,tag:t.tag,dir:t.dir,res,R,hit:t.hit,entry:t.entry});trade=null};
+  for(let i=14;i<n;i++){const k=c[i],a=A[i];
+    //--- a queued setup is entered at this candle's open, after re-checking stop, targets and reward:risk
+    if(pend&&i>pend.bar){const e=k.o,d=pend.dir,okS=d===1?pend.sl<e:pend.sl>e,okT=d===1?(pend.t1>e&&pend.t2>pend.t1):(pend.t1<e&&pend.t2<pend.t1),risk=Math.abs(e-pend.sl),okR=risk>0&&Math.abs(pend.t2-e)>=FIB.rr*risk;
+      if(okS&&okT&&okR&&!trade){trade={dir:d,entry:e,sl:pend.sl,sl0:pend.sl,t1:pend.t1,t2:pend.t2,tag:pend.tag,hit:false,bar:i,t:k.t};status='Active: '+pend.tag}
+      else status=!okS?'Entry skipped · stop beyond entry':!okT?'Entry skipped · target passed at open':!okR?'Entry skipped · gap reduced R:R':'Entry skipped · position occupied';
+      pend=null}
+    //--- swing detection: an extreme is confirmed when price closes FIB.rev ATR away from it (ATR captured at the extreme)
+    let sw=null;
+    if(tExt==null){tExt=k.h;tBar=i;tAtr=a;tPath=path[i]}
+    if(tDir===1){
+      if(k.h>tExt){tExt=k.h;tBar=i;tAtr=a;tPath=path[i]}
+      else if(tExt-k.c>=FIB.rev*tAtr){sw={dir:1,p:tExt,bar:tBar,atr:tAtr,path:tPath};let ne=k.l,nb=i;for(let j=i-1;j>tBar;j--)if(c[j].l<ne){ne=c[j].l;nb=j}
+        tExt=ne;tBar=nb;tAtr=A[nb]||a;tPath=path[nb];tDir=-1}}
+    else{
+      if(k.l<tExt){tExt=k.l;tBar=i;tAtr=a;tPath=path[i]}
+      else if(k.c-tExt>=FIB.rev*tAtr){sw={dir:-1,p:tExt,bar:tBar,atr:tAtr,path:tPath};let ne=k.h,nb=i;for(let j=i-1;j>tBar;j--)if(c[j].h>ne){ne=c[j].h;nb=j}
+        tExt=ne;tBar=nb;tAtr=A[nb]||a;tPath=path[nb];tDir=1}}
+    //--- qualify the completed A-B leg and build its map
+    if(sw){
+      if(ls){const ca=ls.p,cb=sw.p,d=sw.dir,leg=Math.abs(cb-ca),score=leg/Math.max((ls.atr+sw.atr)/2,1e-9),eff=Math.min(1,leg/Math.max(Math.abs(sw.path-ls.path),1e-9));
+        let brk=false;if(built)for(let j=ls.bar;j<=sw.bar;j++)if(d===1?c[j].c>sHi:c[j].c<sLo){brk=true;break}
+        if(score>=FIB.minImp&&eff>=FIB.minEff&&sw.bar-ls.bar<=FIB.maxBars&&(!built||brk)){
+          const f=r=>ca+r*(cb-ca),z=q=>[Math.min(f(q[0]),f(q[1])),Math.max(f(q[0]),f(q[1]))];
+          P={a:ca,b:cb,ba:ls.bar,bb:sw.bar,ta:c[ls.bar].t,tb:c[sw.bar].t,dir:d,active:true,inv:0,imp:score,eff,pb:z(FIB.pb),r1:z(FIB.r1),r2:z(FIB.r2),at:i};
+          built=true;if(d===1){sLo=ca;sHi=cb}else{sHi=ca;sLo=cb}
+          pb={st:0,used:false};r1={st:0,acc:0};r2={st:0,acc:0};
+          let ts=null;for(let q=0;q<=i-P.bb;q++){const b=c[i-q];if(b.h>=P.pb[0]&&b.l<=P.pb[1]){ts=q;break}}
+          if(ts!=null){let ex=d===1?Infinity:-Infinity;for(let q=0;q<=ts;q++)ex=d===1?Math.min(ex,c[i-q].l):Math.max(ex,c[i-q].h);pb.st=1;pb.touch=i-ts;pb.ext=ex}}}
+      ls=sw}
+    //--- zone state machines
+    let sPB=null,sR1=null,sR2=null;
+    if(P&&P.active){const d=P.dir,buf=FIB.buf*a,bull=k.c>k.o,bear=k.c<k.o,f=r=>P.a+r*(P.b-P.a),ov=z=>k.h>=z[0]&&k.l<=z[1];
+      if(pb.st===0&&ov(P.pb)){pb.st=1;pb.touch=i;pb.ext=d===1?k.l:k.h}
+      if(pb.st===1){pb.ext=d===1?Math.min(pb.ext,k.l):Math.max(pb.ext,k.h);
+        if(i-pb.touch>FIB.pbExp)pb.st=4;else if(d===1?k.c<P.pb[0]:k.c>P.pb[1])pb.st=5;
+        else if((d===1?k.c>P.pb[1]:k.c<P.pb[0])&&(d===1?bull:bear)&&!pb.used){
+          const sl=d===1?Math.min(P.pb[0],pb.ext)-buf:Math.max(P.pb[1],pb.ext)+buf,t1=f(FIB.pbT[0]),t2=f(FIB.pbT[1]),risk=Math.abs(k.c-sl);
+          if((d===1?(t1>k.c&&t2>t1):(t1<k.c&&t2<t1))&&risk>0&&Math.abs(t2-k.c)>=FIB.rr*risk){sPB={dir:d,sl,t1,t2,tag:'Pullback '+(d===1?'Long':'Short')};pb.used=true;pb.st=3}else pb.st=5}}
+      const rev=(R,Z,T,alts,name)=>{
+        if(R.st===0&&ov(Z)){R.st=1;R.touch=i;R.ext=d===1?k.h:k.l}
+        if(R.st!==1)return null;
+        R.ext=d===1?Math.max(R.ext,k.h):Math.min(R.ext,k.l);
+        R.acc=(d===1?k.c>Z[1]:k.c<Z[0])?R.acc+1:0;
+        if(i-R.touch>FIB.revExp){R.st=4;return null}
+        if(R.acc>=FIB.accept){R.st=3;return null}
+        if(!((d===1?k.c<Z[0]:k.c>Z[1])&&(d===1?bear:bull)))return null;
+        const rd=-d,sl=d===1?R.ext+buf:R.ext-buf;let t1=f(T[0]),t2=f(T[1]);const ahead=()=>rd===1?(t1>k.c&&t2>t1):(t1<k.c&&t2<t1);
+        for(const al of alts){if(ahead())break;t1=f(al[0]);t2=f(al[1])}
+        if(!ahead()){t1=k.c+rd*1.5*a;t2=k.c+rd*3*a}
+        const risk=Math.abs(k.c-sl);
+        if(ahead()&&risk>0&&Math.abs(t2-k.c)>=FIB.rr*risk){R.st=2;return{dir:rd,sl,t1,t2,tag:name+(rd===1?' Long':' Short')}}
+        R.st=5;return null};
+      sR1=rev(r1,P.r1,FIB.r1T,[[.618,0]],'Reversal 1');
+      sR2=rev(r2,P.r2,FIB.r2T,[[1,.618],[.618,0]],'Reversal 2');
+      P.inv=(d===1?k.c<P.a:k.c>P.a)?P.inv+1:0;
+      if(P.inv>=2){P.active=false;pb.st=3;if(r1.st<2)r1.st=3;if(r2.st<2)r2.st=3}}
+    //--- modelled trade management (the stop has priority inside one candle; break-even after target 1)
+    if(trade){const d=trade.dir,stop=d===1?k.l<=trade.sl:k.h>=trade.sl,t1r=!trade.hit&&(d===1?k.h>=trade.t1:k.l<=trade.t1),t2r=d===1?k.h>=trade.t2:k.l<=trade.t2;
+      if(stop){status=trade.hit?'Break-even exit after target 1':'Trade invalidated';closeT(trade.hit?'BE':'SL',i,trade.sl)}
+      else{if(t1r){trade.hit=true;trade.sl=trade.entry;status='Target 1 reached'}
+        if(t1r&&(d===1?k.l<=trade.entry:k.h>=trade.entry)){status='Break-even exit after target 1';closeT('BE',i,trade.entry)}
+        else if(t2r){status='Target 2 reached';closeT('T2',i,trade.t2)}}}
+    //--- coordinator: reversals have priority and replace an active pullback trade
+    const sRev=sR2||sR1;
+    if(sRev){const actPB=trade&&/Pullback/.test(trade.tag);
+      if((!trade||actPB)&&!pend){if(actPB)closeT('REPL',i,k.c);pend={...sRev,bar:i,t:k.t};sigs.push({t:k.t,tag:sRev.tag,px:k.c});status=sRev.tag+' queued · next open'}
+      else status='Reversal ignored · trade active'}
+    else if(sPB){if(!trade&&!pend){pend={...sPB,bar:i,t:k.t};sigs.push({t:k.t,tag:sPB.tag,px:k.c});status=sPB.tag+' queued · next open'}
+      else status=trade&&/Reversal/.test(trade.tag)?'Continuation ignored · reversal continues':'Continuation ignored · trade active'}
+  }
+  return{P,pb,r1,r2,trade,pend,status,trades,sigs,atr:A[n-1],n,last:c[n-1]}
+}
+function fibStats(tr){const n=tr.length;if(!n)return{n:0};let w=0,gp=0,gl=0,sum=0,t1=0;for(const x of tr){sum+=x.R;if(x.R>0){w++;gp+=x.R}else gl-=x.R;if(x.hit||x.res==='T2')t1++}
+  return{n,win:w/n*100,avg:sum/n,pf:gl>0?gp/gl:Infinity,t1:t1/n*100,sum}}
+let FIBTF='15m';try{const v=localStorage.getItem('aurix_fibtf');if(['5m','15m','1h'].includes(v))FIBTF=v}catch(e){}
+const FIBC={};let FIBSEEN={};
+function fibLive(){
+  const tf=TFS.find(x=>x.k===FIBTF),all=S.c[FIBTF];if(!all||all.length<80)return null;
+  const c=closedOf(all,tf.ms,Date.now()),key=SYMBOL+FIBTF,lt=c.length?c[c.length-1].t:0,m=FIBC[key];
+  if(m&&m.lt===lt)return m.v;
+  const v=fibRun(c);FIBC[key]={lt,v};
+  // a new setup confirmed on the candle that just closed: tell the phone once
+  if(v&&v.pend&&v.pend.t===lt&&FIBSEEN[key]!==lt&&S.mode==='live'){const first=FIBSEEN[key]==null;FIBSEEN[key]=lt;
+    if(!first&&window.AurixNative)try{AurixNative.signal(`Fib ${v.pend.tag} · ${M().name} ${tf.n}`,`Entry at next open · stop ${f2(v.pend.sl)} · T1 ${f2(v.pend.t1)} · T2 ${f2(v.pend.t2)} (model, not an order)`)}catch(e){}}
+  else if(FIBSEEN[key]==null)FIBSEEN[key]=0;
+  return v}
+function renderFib(){
+  const box=$('fibz');if(!box)return;
+  put($('fzTf'),['5m','15m','1h'].map(k=>`<button data-tf="${k}" class="btn${k===FIBTF?' on':''}">${k.toUpperCase()}</button>`).join(''));
+  const v=fibLive(),p=S.price;
+  if(!v||p==null){$('fzBias').textContent='LOADING';return}
+  const P=v.P,tfn=FIBTF.toUpperCase(),$d=x=>'$'+Math.abs(x).toFixed(2);
+  if(!P){$('fzBias').textContent='BUILDING';$('fzBias').style.color='var(--flat)';$('fzSub').textContent='No qualified A→B swing in the loaded '+tfn+' candles yet.';put($('fzLad'),'');put($('fzCards'),'');put($('fzTrade'),'');put($('fzStats'),'');return}
+  const up=P.dir===1,cur=S.c[FIBTF][S.c[FIBTF].length-1],forming=cur&&cur.t>v.last.t?cur:null,fo=forming?forming.o:p;
+  $('fzBias').textContent=P.active?(up?'BULLISH IMPULSE':'BEARISH IMPULSE'):'MAP INVALIDATED';
+  $('fzBias').style.color=P.active?(up?'var(--up)':'var(--down)'):'var(--flat)';
+  $('fzSub').textContent=`${tfn} swing A ${f2(P.a)} → B ${f2(P.b)} (${$d(P.b-P.a)}, ${P.imp.toFixed(1)} ATR, efficiency ${(P.eff*100).toFixed(0)}%)`+(P.active?'':' · price closed twice beyond A, waiting for a new swing');
+  put($('fzTag'),`<span style="font-weight:800;letter-spacing:.1em;color:var(--mute)">${M().name} · ${tfn}</span>`);
+  //--- ladder
+  const f=r=>P.a+r*(P.b-P.a),T=v.trade,lv=[P.a,P.b,P.r2[0],P.r2[1],P.pb[0],P.pb[1],p].concat(T?[T.sl,T.t1,T.t2]:[]),lo0=Math.min(...lv),hi0=Math.max(...lv),pad=(hi0-lo0)*.05||1,lo=lo0-pad,hi=hi0+pad,
+    y=x=>((hi-x)/(hi-lo)*100).toFixed(2),zone=(z,cl,nm,hot)=>`<div class="z ${cl}${hot?' hot':''}" style="top:${y(z[1])}%;height:${((z[1]-z[0])/(hi-lo)*100).toFixed(2)}%"><b>${nm}</b></div>`,
+    line=(x,cl,t)=>`<div class="ln ${cl}" style="top:${y(x)}%"><b>${t}</b></div>`;
+  let L=zone(P.r2,'r2','REV 2',v.r2.st===1)+zone(P.r1,'r1','REV 1',v.r1.st===1)+zone(P.pb,'pb','PULLBACK',v.pb.st===1)+line(P.b,'','B '+f2(P.b))+line(P.a,'','A '+f2(P.a));
+  if(T)L+=line(T.entry,'en','in')+line(T.sl,'sl','SL')+line(T.t1,'tp','T1')+line(T.t2,'tp','T2');
+  put($('fzLad'),L+'<div class="px" id="fzPx"><b></b></div>');
+  const px=$('fzPx');if(px){px.style.top=y(p)+'%';px.firstChild.textContent=f2(p)}
+  //--- exact entry cards
+  const ST={pb:['Armed','Touched','Confirming','Signalled','Expired','Filtered','Inactive'],rv:['Armed','Touched','Signalled','Invalidated','Expired','Filtered','Inactive']};
+  const kv=(a)=>'<div class="kv">'+a.map(x=>`<div><span>${x[0]}</span><b${x[2]?` style="color:${x[2]}"`:''}>${x[1]}</b></div>`).join('')+'</div>';
+  const buf=FIB.buf*v.atr;let H='';
+  {const z=P.pb,st=P.active?v.pb.st:3,side=up?'LONG':'SHORT',trig=up?z[1]:z[0],ext=v.pb.ext,sl=st===1?(up?Math.min(z[0],ext)-buf:Math.max(z[1],ext)+buf):(up?z[0]-buf:z[1]+buf),t1=f(FIB.pbT[0]),t2=f(FIB.pbT[1]),risk=Math.abs(trig-sl),rr=risk>0?Math.abs(t2-trig)/risk:0;
+    let tx;if(!P.active)tx='Map invalidated.';
+    else if(st===0)tx=`Waiting for price to pull back into ${f2(z[0])} – ${f2(z[1])} (${$d(up?p-z[1]:z[0]-p)} away).`;
+    else if(st===1){const now=up?(p>trig&&p>fo):(p<trig&&p<fo);tx=`Touched. Entry trigger: a ${tfn} close ${up?'above':'below'} <b style="color:var(--gold2)">${f2(trig)}</b> on a ${up?'green':'red'} candle, then ${side} at the next candle's open. A close ${up?'below '+f2(z[0]):'above '+f2(z[1])} cancels it. This candle is ${now?'<b style="color:var(--up)">confirming now</b>':'not confirming yet'}.`}
+    else tx=st===3?(v.pb.used?'Signal already given for this swing.':'Closed.'):st===4?'Expired: no reclaim within 30 candles of the touch.':'Filtered: price closed through the zone, or the reward was too small for the risk.';
+    H+=`<div class="fzcard pb${st===1?' hot':st>1?' off':''}"><h4>Pullback ${side} · 0.5–0.618 <em>${P.active?ST.pb[st]:'Invalidated'}</em></h4><p>${tx}</p>`+(st<=1&&P.active?kv([['Trigger',f2(trig),'var(--gold2)'],['Stop',f2(sl),'var(--down)'],['T1 · T2',f2(t1)+' · '+f2(t2),'var(--up)'],['R:R to T2',rr.toFixed(1)+(rr<FIB.rr?' ✕':''),rr<FIB.rr?'var(--down)':'']]):'')+'</div>'}
+  const rc=(R,z,T0,nm,cl,rng)=>{const st=R.st,side=up?'SHORT':'LONG',trig=up?z[0]:z[1],sl=st===1?(up?R.ext+buf:R.ext-buf):(up?z[1]+buf:z[0]-buf);let t1=f(T0[0]),t2=f(T0[1]);const risk=Math.abs(trig-sl),rr=risk>0?Math.abs(t2-trig)/risk:0;
+    let tx;if(st===0)tx=`Waiting for price to extend into ${f2(z[0])} – ${f2(z[1])} (${$d(up?z[0]-p:p-z[1])} away).`;
+    else if(st===1){const now=up?(p<trig&&p<fo):(p>trig&&p>fo);tx=`Touched (extreme ${f2(R.ext)}). Entry trigger: a ${tfn} close back ${up?'below':'above'} <b style="color:var(--gold2)">${f2(trig)}</b> on a ${up?'red':'green'} candle, then ${side} at the next candle's open. Two closes ${up?'above '+f2(z[1]):'below '+f2(z[0])} cancel it. This candle is ${now?'<b style="color:var(--up)">confirming now</b>':'not confirming yet'}.`}
+    else tx=st===2?'Signal given for this swing.':st===3?'Invalidated: price was accepted beyond the zone.':st===4?'Expired: no rejection within 100 candles.':st===5?'Filtered: targets or reward:risk were not valid at the rejection.':'Inactive.';
+    return `<div class="fzcard ${cl}${st===1?' hot':st>1?' off':''}"><h4>${nm} ${side} · ${rng} <em>${ST.rv[st]}</em></h4><p>${tx}</p>`+(st<=1?kv([['Trigger',f2(trig),'var(--gold2)'],['Stop',f2(sl),'var(--down)'],['T1 · T2',f2(t1)+' · '+f2(t2),'var(--up)'],['R:R to T2',rr.toFixed(1)+(rr<FIB.rr?' ✕':''),rr<FIB.rr?'var(--down)':'']]):'')+'</div>'};
+  H+=rc(v.r1,P.r1,FIB.r1T,'Reversal 1','r1','1.414–1.618')+rc(v.r2,P.r2,FIB.r2T,'Reversal 2','r2','2.0–2.272');
+  put($('fzCards'),H);
+  //--- modelled trade
+  let TH;const tb=$('fzTrade');
+  if(T){const risk=Math.abs(T.entry-T.sl0)||1e-9,r=(p-T.entry)*T.dir/risk;tb.className='on';
+    TH=`<b style="color:${T.dir===1?'var(--up)':'var(--down)'}">${T.tag.toUpperCase()} · modelled trade</b> <span style="float:right;font-family:var(--mono);color:${r>=0?'var(--up)':'var(--down)'}">${r>=0?'+':''}${r.toFixed(2)}R</span>`+kv([['Entry',f2(T.entry)],['Stop'+(T.hit?' (BE)':''),f2(T.sl),'var(--down)'],['Target 1'+(T.hit?' ✓':''),f2(T.t1),'var(--up)'],['Target 2',f2(T.t2),'var(--up)']])}
+  else if(v.pend){tb.className='on';TH=`<b style="color:var(--gold2)">${v.pend.tag.toUpperCase()} CONFIRMED</b> — modelled entry at the open of the candle now forming (${f2(fo)}).`+kv([['Entry ≈',f2(fo)],['Stop',f2(v.pend.sl),'var(--down)'],['Target 1',f2(v.pend.t1),'var(--up)'],['Target 2',f2(v.pend.t2),'var(--up)']])}
+  else{tb.className='';const ls=v.sigs[v.sigs.length-1];TH=`<span style="color:var(--mute)">Trade state: ${v.status}`+(ls?` · last setup: ${ls.tag}, ${new Date(ls.t).toISOString().slice(5,16).replace('T',' ')} UTC`:'')+'</span>'}
+  put(tb,TH);
+  box.classList.toggle('live',!!(v.pend||v.pb.st===1&&P.active||v.r1.st===1||v.r2.st===1));
+  const s=fibStats(v.trades),days=(v.n*TFS.find(x=>x.k===FIBTF).ms/864e5).toFixed(0);
+  put($('fzStats'),`<div><span>TRADES · ${days}D LOADED</span><b>${s.n}</b></div><div><span>WIN RATE</span><b>${s.n?s.win.toFixed(0)+'%':'—'}</b></div><div><span>AVG / TRADE</span><b style="color:${s.n?(s.avg>=0?'var(--up)':'var(--down)'):''}">${s.n?(s.avg>=0?'+':'')+s.avg.toFixed(2)+'R':'—'}</b></div><div><span>TARGET 1 HIT</span><b>${s.n?s.t1.toFixed(0)+'%':'—'}</b></div>`);
+}
+async function fibTest(){
+  const out=$('fzTestOut'),btn=$('fzTest'),tf=TFS.find(x=>x.k===FIBTF);if(btn.disabled)return;btn.disabled=true;out.textContent='Downloading 90 days of '+FIBTF.toUpperCase()+' candles…';
+  try{const to=Math.floor(Date.now()/tf.ms)*tf.ms,c=await fetchRange(SYMBOL,FIBTF,tf.ms,to-90*864e5,to);
+    if(c.length<500){out.textContent='Not enough history returned ('+c.length+' candles).';return}
+    const v=fibRun(c),a=fibStats(v.trades),h=Math.floor(v.trades.length/2),s1=fibStats(v.trades.slice(0,h)),s2=fibStats(v.trades.slice(h)),by=k=>fibStats(v.trades.filter(x=>x.tag.startsWith(k))),
+      fm=s=>s.n?`${s.n} trades · ${s.win.toFixed(0)}% win · ${(s.avg>=0?'+':'')+s.avg.toFixed(2)}R each`:'no trades',pbk=by('Pullback'),r1k=by('Reversal 1'),r2k=by('Reversal 2');
+    out.innerHTML=`<b style="color:${a.avg>=0?'var(--up)':'var(--down)'}">${M().name} ${FIBTF.toUpperCase()}, last ${(c.length*tf.ms/864e5).toFixed(0)} days: ${fm(a)}, profit factor ${isFinite(a.pf)?a.pf.toFixed(2):'∞'}, total ${(a.sum>=0?'+':'')+a.sum.toFixed(1)}R.</b><br>First half: ${fm(s1)}. Second half: ${fm(s2)}.<br>Pullback: ${fm(pbk)}. Reversal 1: ${fm(r1k)}. Reversal 2: ${fm(r2k)}.<br>Each trade costs $${FIB.cost.toFixed(2)} (about a spread). Half is assumed closed at target 1, the rest runs to target 2 or break-even. Past results do not predict future ones.`}
+  catch(e){out.textContent='Test failed: '+(e&&e.message||e)}finally{btn.disabled=false}
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#fzTf button');if(b){FIBTF=b.dataset.tf;try{localStorage.setItem('aurix_fibtf',FIBTF)}catch(_){}$('fzTestOut').textContent='';S.dirty=true;renderFib()}
+  if(e.target&&e.target.id==='fzTest')fibTest()});
 function reasons(){
   const ck=liveCheck();if(!ck)return{ok:false,out:['Loading candles…']};const out=ck.out.slice();
   if(S.mode==='live'&&marketClosed())out.unshift('Spot gold is closed for the weekend — signals are paused until it reopens (Sunday 23:00 UTC)');
@@ -1175,7 +1381,7 @@ function render(){
     el.querySelector('.ax').textContent=a.adx.toFixed(1);el.querySelector('.mc').textContent=(a.hist>0?'▲ ':'▼ ')+Math.abs(a.hist).toFixed(2);
     el.querySelector('.at').textContent='$'+a.atr.toFixed(2);const q=el.querySelector('.stt');q.textContent=a.st;q.className='stt '+a.stc}
   renderStruct();renderLevels();
-  renderWatch();renderSignal();renderSniper();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
+  renderWatch();renderSignal();renderSniper();renderFib();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
 }
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 /* ---------- key levels: highs and lows ---------- */
@@ -1295,6 +1501,7 @@ function drawChart(){
   const tag=(p,col,txt,dash)=>{const yy=Math.round(y(p))+.5;cx.strokeStyle=col;cx.lineWidth=1;cx.setLineDash(dash||[]);cx.beginPath();cx.moveTo(0,yy);cx.lineTo(W-G,yy);cx.stroke();cx.setLineDash([]);
     cx.fillStyle=col;cx.fillRect(W-G,yy-9,G,18);cx.fillStyle='#07080c';cx.fillText(txt,W-G+5,yy)};
   if(s){tag(s.sl0,'#ff4d6d','SL '+f2(s.sl0),[5,4]);if(s.sl!==s.sl0)tag(s.sl,'#ffb14d','TS '+f2(s.sl));s.tp.forEach((p,i)=>tag(p,'#19e3a1','T'+(i+1)+' '+f2(p),[5,4]));tag(s.entry,'#f5c451','IN '+f2(s.entry))}
+  {const fz=S.chartTf===FIBTF?fibLive():null;if(fz&&fz.P&&fz.P.active){const q=fz.P;cx.globalAlpha=.75;for(const r of [[q.pb,'#5b86ff','Fib PB'],[q.r1,'#f59a3c','Fib R1'],[q.r2,'#c77be6','Fib R2']])for(const x of r[0])if(x>lo&&x<hi)tag(x,r[1],r[2]+' '+f2(x),[3,3]);cx.globalAlpha=1}}
   {const kl=keyLevels();if(kl){cx.globalAlpha=.5;for(const r of kl.L)if(r.s!=='AH'&&r.s!=='AL'&&r.p>lo&&r.p<hi)tag(r.p,'#7f8db0',r.s+' '+f2(r.p),[1,5]);cx.globalAlpha=1}}
   if(!s){const pl=plan();if(pl){cx.globalAlpha=.45;const ln=(p,col,t)=>{if(p>lo&&p<hi)tag(p,col,t,[2,6])};ln(pl.sl,'#ff4d6d','SL?');pl.tp.forEach((p,i)=>ln(p,'#19e3a1','T'+(i+1)+'?'));cx.globalAlpha=1}}
   if(S.price!=null){const up=S.prev==null||S.price>=S.prev;tag(S.price,up?'#19e3a1':'#ff4d6d',f2(S.price),[2,3])}
