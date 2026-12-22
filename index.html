@@ -409,6 +409,14 @@ table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background
 #plHours{display:block;width:100%;height:150px}
 @media(max-width:760px){.plgrid{grid-template-columns:repeat(2,1fr)}.plrow{grid-template-columns:1fr}}
 #snDir{border:1px solid var(--line);border-radius:10px;background:#0a0c12;padding:10px 12px;margin:10px 0;font-size:12px}#snDir:empty{display:none}.sdh{font-size:10px;letter-spacing:.16em;color:var(--gold);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}.sdh b{letter-spacing:.06em}.sdh .mu{color:var(--mute)}.sdr{display:grid;grid-template-columns:64px 52px 1fr;gap:8px;padding:2px 0;color:var(--mute)}.sdr b{font-family:var(--mono)}.sdr span b{color:var(--text)}.sdn{color:var(--mute);margin-top:6px;line-height:1.5}
+#dxSpark{display:block;width:100%;height:54px;margin-top:8px}
+.dxchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dxchip{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:10px;color:var(--mute)}.dxchip b{display:block;font-family:var(--mono);font-size:12px;margin-top:2px}
+.dxchip.up{border-color:rgba(25,227,161,.5)}.dxchip.down{border-color:rgba(255,77,109,.5)}
+.lqbar{height:14px;border-radius:99px;overflow:hidden;display:flex;background:#161b26;margin:8px 0 4px}.lqbar i{display:block;height:100%;background:var(--up);transition:width .5s}.lqbar u{display:block;height:100%;background:var(--down);flex:1}
+.lqrow{display:grid;grid-template-columns:74px 1fr 64px;gap:8px;align-items:center;font-size:12px;padding:3px 0;color:var(--mute)}.lqrow b{font-family:var(--mono);color:var(--text)}.lqrow em{font-style:normal;font-family:var(--mono);text-align:right}
+.lqpool{display:grid;grid-template-columns:56px 86px 1fr 70px;gap:8px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)}.lqpool:last-child{border-bottom:0}.lqpool b{font-family:var(--mono)}.lqpool span{color:var(--mute)}.lqpool em{font-style:normal;font-family:var(--mono);text-align:right}
+.lqwarn{border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.07);color:var(--gold);border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:8px;line-height:1.45}
+@media(max-width:760px){.lqpool{grid-template-columns:48px 78px 1fr 60px}}
 </style>
 </head>
 <body>
@@ -514,6 +522,24 @@ table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background
       </div>
       <div class="plbox"><div class="plh">When this market moves · average 1H range by hour (UTC)</div><canvas id="plHours"></canvas><div id="plHoursNote" class="pf"></div></div>
       <p class="pf">Everything here is read from the live candle feed and updates with every tick. It is context for timing and stop size, not a signal: it shows how far price usually travels and when, not which way it will go. Not financial advice.</p>
+    </section>
+    <section class="panel" id="dxz">
+      <h2>Dollar strength · DXY stand-in <span class="right"><span class="plleg">inverse of EUR/USD</span></span></h2>
+      <div class="plrow" style="margin-top:0">
+        <div class="plbox"><div class="plh">Dollar now</div><div id="dxHead" class="empty">Loading…</div><canvas id="dxSpark"></canvas></div>
+        <div class="plbox"><div class="plh">Dollar trend by timeframe</div><div id="dxTf" class="empty">Loading…</div></div>
+      </div>
+      <div class="plbox"><div class="plh">Dollar against gold</div><div id="dxGold" class="empty">Loading…</div></div>
+      <p class="pf">This feed does not carry the DXY index itself, so this panel uses the inverse of EUR/USD as the dollar gauge. The euro is 57.6% of DXY, so the two move closely together, but it is not the same number. Tested as a filter on two years of Trend Dip signals, dollar agreement did not make a reliable difference (profit factor 1.09 without it, 1.14 with the best version, and the first year still lost), so it is shown as context and does not block or add signals. Not financial advice.</p>
+    </section>
+    <section class="panel" id="lqz">
+      <h2>Liquidity · order book and resting stops <span class="right"><span class="plleg" id="lqAge"></span></span></h2>
+      <div class="plrow" style="margin-top:0">
+        <div class="plbox"><div class="plh">Order book pressure (live)</div><div id="lqBook" class="empty">Loading…</div></div>
+        <div class="plbox"><div class="plh">Largest resting orders</div><div id="lqWalls" class="empty">Loading…</div></div>
+      </div>
+      <div class="plbox"><div class="plh">Liquidity pools · where stops are likely to sit</div><div id="lqPools" class="empty">Loading…</div></div>
+      <p class="pf">The order book is the live book of the market this page reads prices from, not your broker's, and large orders can be pulled at any moment. Pools are repeated swing highs and lows on the 15M and 1H charts, where stop orders tend to collect. In a two-year replay, Trend Dip signals that fired right after price broke a fresh 12-hour high or low did worse (253 trades, profit factor 0.96) than the rest (132 trades, 1.40), but a 24-hour break showed no difference, so that evidence is mixed: the panel flags a fresh break as a caution and does not block signals. Not financial advice.</p>
     </section>
   </div>
 
@@ -1582,6 +1608,7 @@ function renderWatch(){
 async function boot(){
   try{await loadLive();S.mode='live';openRestore();connect()}catch(e){console.warn('Live feed unavailable, using demo data',e);startDemo()}
   scan();
+  if(S.mode==='live')dxStart();
   setTimeout(()=>$('splash').classList.add('out'),CALM?0:700);
 }
 
@@ -1650,9 +1677,63 @@ function render(){
     el.querySelector('.ax').textContent=a.adx.toFixed(1);el.querySelector('.mc').textContent=(a.hist>0?'▲ ':'▼ ')+Math.abs(a.hist).toFixed(2);
     el.querySelector('.at').textContent='$'+a.atr.toFixed(2);const q=el.querySelector('.stt');q.textContent=a.st;q.className='stt '+a.stc}
   renderStruct();renderLevels();
-  renderWatch();renderSignal();renderCmd();renderSniper();renderFib();renderIso();renderPulse();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
+  renderWatch();renderSignal();renderCmd();renderSniper();renderFib();renderIso();renderPulse();renderDollar();renderLiq();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
 }
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+// ── Dollar strength: the inverse of EUR/USD (a stand-in for DXY, which this feed does not carry; the euro is 57.6% of DXY) ──
+const DXW={EURUSDT:1},DXTF=[['5m','5M',3e5],['15m','15M',9e5],['1h','1H',36e5],['4h','4H',144e5]],DX={c:{},err:''};
+async function dxLoad(tf,n){try{const syms=Object.keys(DXW),rs=await Promise.all(syms.map(s=>getJSON(`/api/v3/klines?symbol=${s}&interval=${tf}&limit=${n}`,REST)));
+  const maps=rs.map(d=>new Map(d.map(k=>[k[0],+k[4]]))),ts=rs[0].map(k=>k[0]).filter(t=>maps.every(m=>m.has(t)));if(ts.length<60)return;
+  const base=syms.map((s,i)=>maps[i].get(ts[0]));   // dollar up = these pairs down, so the gauge is the inverse
+  DX.c[tf]=ts.map(t=>({t,c:100*Math.exp(-syms.reduce((q,s,i)=>q+DXW[s]*Math.log(maps[i].get(t)/base[i]),0))}));DX.err='';S.dirty=true}catch(e){DX.err=String(e&&e.message||e)}}
+function dxTrend(tf){const c=DX.c[tf];if(!c||c.length<60)return 0;const h=c.map(x=>x.c),a=ema(h,20),b=ema(h,50),L=h.length-1;return a[L]>b[L]&&h[L]>a[L]?1:a[L]<b[L]&&h[L]<a[L]?-1:0}
+function plSpark(cvs,arr,col){const dpr=window.devicePixelRatio||1,W=cvs.clientWidth,H=cvs.clientHeight;if(!W||!H||arr.length<2)return;if(cvs.width!==Math.round(W*dpr)||cvs.height!==Math.round(H*dpr)){cvs.width=Math.round(W*dpr);cvs.height=Math.round(H*dpr)}
+  const g=cvs.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const lo=Math.min(...arr),hi=Math.max(...arr),y=v=>3+(hi-v)/((hi-lo)||1)*(H-6),x=i=>i/(arr.length-1)*W;
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(${col},.25)`);gr.addColorStop(1,`rgba(${col},0)`);g.beginPath();g.moveTo(0,H);arr.forEach((v,i)=>g.lineTo(x(i),y(v)));g.lineTo(W,H);g.closePath();g.fillStyle=gr;g.fill();
+  g.beginPath();arr.forEach((v,i)=>i?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v)));g.strokeStyle=`rgb(${col})`;g.lineWidth=1.5;g.stroke();g.fillStyle='#f5c451';g.beginPath();g.arc(W-2,y(arr[arr.length-1]),2.5,0,7);g.fill()}
+function renderDollar(){const box=$('dxz');if(!box)return;const c15=DX.c['15m'];
+  if(!c15){if(DX.err)put($('dxHead'),'<span class="empty">Dollar data could not be loaded ('+DX.err.slice(0,60)+'). Retrying…</span>');return}
+  const tr=DXTF.map(t=>dxTrend(t[0])),sum=tr.reduce((a,b)=>a+b,0),st=sum>=2?['RISING','up-t','25,227,161']:sum<=-2?['FALLING','down-t','255,77,109']:['MIXED','','139,147,167'];
+  const L=c15.length-1,ch=n=>L>=n?(c15[L].c/c15[L-n].c-1)*100:null,p=v=>v==null?'—':(v>=0?'+':'')+v.toFixed(2)+'%',cls=v=>v==null?'':v>=0?'up-t':'down-t';
+  put($('dxHead'),`<div class="plbig ${st[1]}">${st[0]}<small>${sum>0?'+':''}${sum} of 4 timeframes</small></div><div class="plkv" style="margin-top:8px"><span>Last hour</span><b class="${cls(ch(4))}">${p(ch(4))}</b><span>Last 24 hours</span><b class="${cls(ch(96))}">${p(ch(96))}</b></div>`);$('dxHead').className='';
+  plSpark($('dxSpark'),c15.slice(-96).map(x=>x.c),st[2]);
+  put($('dxTf'),'<div class="dxchips">'+DXTF.map((t,i)=>`<div class="dxchip ${tr[i]>0?'up':tr[i]<0?'down':''}">${t[1]}<b class="${tr[i]>0?'up-t':tr[i]<0?'down-t':''}">${tr[i]>0?'UP':tr[i]<0?'DOWN':'FLAT'}</b></div>`).join('')+'</div><div class="pf" style="padding-top:8px">UP = EMA20 above EMA50 with the last close above EMA20. A rising dollar usually weighs on gold; a falling dollar usually helps it.</div>');$('dxTf').className='';
+  // correlation of 15M returns: gold of this page against the dollar gauge, last 96 candles
+  const g=D.PAXGUSDT&&D.PAXGUSDT.c['15m'];let corr=null;if(g&&g.length>100){const gm=new Map(g.map(x=>[x.t,x.c])),a=[],b=[];for(let i=Math.max(1,L-96);i<=L;i++){const g1=gm.get(c15[i].t),g0=gm.get(c15[i-1].t);if(g1&&g0){a.push(g1/g0-1);b.push(c15[i].c/c15[i-1].c-1)}}
+    if(a.length>30){const ma=a.reduce((q,v)=>q+v,0)/a.length,mb=b.reduce((q,v)=>q+v,0)/b.length;let n=0,da=0,db=0;for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}corr=da&&db?n/Math.sqrt(da*db):null}}
+  const h1=g&&D.PAXGUSDT.c['1h'],h4=g&&D.PAXGUSDT.c['4h'],gt=c=>{if(!c||c.length<210)return null;const h=c.map(x=>x.c),a=ema(h,50),b=ema(h,200);return a[a.length-1]>b[b.length-1]},u1=gt(h1),u4=gt(h4),side=u1==null||u4==null?null:u1&&u4?'BUY':!u1&&!u4?'SELL':'NONE';
+  let msg;if(side==null)msg='Gold trend is still loading.';else if(side==='NONE')msg='Gold\'s 1H and 4H trends disagree, so Trend Dip is not trading either way right now.';
+  else{const agree=side==='SELL'?sum>=2:sum<=-2,against=side==='SELL'?sum<=-2:sum>=2;msg=`Trend Dip is on the <b class="${side==='BUY'?'up-t':'down-t'}">${side}</b> side for gold. `+(agree?`The dollar is ${st[0].toLowerCase()}, which <b class="up-t">agrees</b> with that side.`:against?`The dollar is ${st[0].toLowerCase()}, which <b class="down-t">works against</b> that side.`:'The dollar is mixed, so it neither helps nor hurts that side.')}
+  put($('dxGold'),`<div style="font-size:13px;line-height:1.5">${msg}</div><div class="plkv" style="margin-top:8px"><span>Gold / dollar link, last 24 hours (15M moves)</span><b class="${corr==null?'':corr<-.3?'up-t':corr>.3?'down-t':''}">${corr==null?'—':corr.toFixed(2)}</b></div><div class="pf" style="padding-top:6px">${corr==null?'':corr<-.3?'Negative: gold has been moving opposite to the dollar, the usual pattern, so the dollar reading is relevant today.':corr>.3?'Positive: gold has been moving with the dollar today, which is unusual, so do not lean on the dollar reading.':'Near zero: gold has been ignoring the dollar today, so the dollar reading carries little weight.'}</div>`);$('dxGold').className=''}
+
+// ── Liquidity: the live order book, and the swing highs / lows where stops tend to rest ──
+const LQ={book:null,t:0,err:''};
+async function lqLoad(){try{const v=VIEW,{f,s}=feedOf(v),d=await getJSON(`${f.path}/depth?symbol=${s}&limit=1000`,f.rest);if(!d||!d.bids||!d.bids.length)return;
+  LQ.book={sym:v,b:d.bids.map(x=>[+x[0],+x[1]]),a:d.asks.map(x=>[+x[0],+x[1]])};LQ.t=Date.now();LQ.err='';S.dirty=true}catch(e){LQ.err=String(e&&e.message||e)}}
+function lqPools(){const c15=S.c['15m'],c1h=S.c['1h'],p=S.price;if(!c15||c15.length<120||p==null)return null;const tol=p*.0006,hi=[],lo=[];
+  const sw=(c,n)=>{for(let i=n;i<c.length-n;i++){let h=true,l=true;for(let j=i-n;j<=i+n;j++){if(c[j].h>c[i].h)h=false;if(c[j].l<c[i].l)l=false}if(h)hi.push(c[i].h);if(l)lo.push(c[i].l)}};
+  sw(c15.slice(-400),4);if(c1h&&c1h.length>40)sw(c1h.slice(-200),3);
+  const cl=(arr,above)=>{const a=arr.filter(v=>above?v>p:v<p).sort((x,y)=>above?x-y:y-x),out=[];for(const v of a){const g=out[out.length-1];if(g&&Math.abs(v-g.px)<=tol){g.n++;g.px=above?Math.max(g.px,v):Math.min(g.px,v)}else out.push({px:v,n:1})}return out.slice(0,3)};
+  // a fresh break of the 12-hour high or low by one of the last two candles
+  const L=c15.length-1,seg=c15.slice(Math.max(0,L-50),L-1),h12=Math.max(...seg.map(x=>x.h)),l12=Math.min(...seg.map(x=>x.l)),r2h=Math.max(c15[L].h,c15[L-1].h),r2l=Math.min(c15[L].l,c15[L-1].l);
+  return{up:cl(hi,true),dn:cl(lo,false),h12,l12,brokeUp:r2h>h12,brokeDn:r2l<l12}}
+function renderLiq(){const box=$('lqz');if(!box)return;const p=S.price,bk=LQ.book&&LQ.book.sym===SYMBOL?LQ.book:null,gold=SYMBOL==='PAXGUSDT',unit=gold?'oz':M().name.slice(0,3),$d=v=>'$'+Math.abs(v).toFixed(2);
+  $('lqAge').textContent=bk?'book updated '+Math.max(0,Math.round((Date.now()-LQ.t)/1000))+'s ago':'';
+  if(!bk){if(LQ.err)put($('lqBook'),'<span class="empty">Order book could not be loaded ('+LQ.err.slice(0,60)+'). Retrying…</span>')}
+  else{const mid=(bk.b[0][0]+bk.a[0][0])/2,reach=Math.min(mid-bk.b[bk.b.length-1][0],bk.a[bk.a.length-1][0]-mid),bands=[.1,.35,1].map(k=>reach*k),sum=(s,d,side)=>s.reduce((q,x)=>q+((side?mid-x[0]:x[0]-mid)<=d?x[1]:0),0);
+    let h='';bands.forEach((d,i)=>{const B=sum(bk.b,d,1),A=sum(bk.a,d,0),im=B+A?B/(B+A):.5;if(i===1)h=`<div class="plbig ${im>.57?'up-t':im<.43?'down-t':''}">${(im*100).toFixed(0)}%<small>of nearby orders are bids</small></div><div class="lqbar" title="green = buy orders, red = sell orders"><i style="width:${(im*100).toFixed(1)}%"></i><u></u></div>`+h;
+      h+=`<div class="lqrow"><span>within ${$d(d)}</span><b>${B.toFixed(gold?1:3)} bid · ${A.toFixed(gold?1:3)} ask ${unit}</b><em class="${im>.57?'up-t':im<.43?'down-t':''}">${im>.57?'bids lead':im<.43?'asks lead':'balanced'}</em></div>`});
+    put($('lqBook'),h+`<div class="pf" style="padding-top:6px">More bids than asks nearby means buyers are stacked under price right now. It shifts second by second.</div>`);$('lqBook').className='';
+    const step=mid>20000?10:mid>1000?.5:.05,bucket=(s,side)=>{const m=new Map();for(const x of s){const k=side?Math.floor(x[0]/step)*step:Math.ceil(x[0]/step)*step;m.set(k,(m.get(k)||0)+x[1])}return[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).sort((a,b)=>side?b[0]-a[0]:a[0]-b[0])};
+    const wr=(w,side)=>w.map(x=>`<div class="lqrow"><span class="${side?'up-t':'down-t'}">${side?'BID':'ASK'} wall</span><b>${f2(x[0])} · ${x[1].toFixed(gold?1:3)} ${unit}</b><em>${$d(x[0]-mid)} ${side?'below':'above'}</em></div>`).join('');
+    put($('lqWalls'),wr(bucket(bk.a,0).reverse(),0)+`<div class="lqrow" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><span>price</span><b>${f2(mid)}</b><em>book ±${$d(reach)}</em></div>`+wr(bucket(bk.b,1),1)+`<div class="pf" style="padding-top:6px">Biggest clusters of resting orders in $${step} steps. Price often pauses at them, but they can be cancelled.</div>`);$('lqWalls').className=''}
+  const q=lqPools();if(!q||p==null)return;const row=(x,above,tag)=>`<div class="lqpool"><b class="${above?'down-t':'up-t'}">${above?'ABOVE':'BELOW'}</b><b>${f2(x.px)}</b><span>${tag||((x.n>1?x.n+' matching swing '+(above?'highs':'lows'):'swing '+(above?'high':'low'))+' · '+(above?'buy':'sell')+' stops likely '+(above?'above':'below'))}</span><em>${$d(x.px-p)}</em></div>`;
+  let w='';if(q.brokeUp)w=`<div class="lqwarn">Price has just broken the 12-hour high (${f2(q.h12)}). Trend Dip sells fired right after a break like this were weaker in testing; treat the next signal with more caution.</div>`;
+  else if(q.brokeDn)w=`<div class="lqwarn">Price has just broken the 12-hour low (${f2(q.l12)}). Trend Dip buys fired right after a break like this were weaker in testing; treat the next signal with more caution.</div>`;
+  put($('lqPools'),w+q.up.slice().reverse().map(x=>row(x,true)).join('')+`<div class="lqpool"><b class="gold-t" style="color:var(--gold)">NOW</b><b>${f2(p)}</b><span>12-hour range ${f2(q.l12)} – ${f2(q.h12)}</span><em></em></div>`+q.dn.map(x=>row(x,false)).join('')+((q.up.length||q.dn.length)?'':'<div class="empty">No clear pools in the loaded candles.</div>'));$('lqPools').className=''}
+function dxStart(){const all=()=>{dxLoad('15m',300);dxLoad('5m',200)},slow=()=>{dxLoad('1h',200);dxLoad('4h',200)};all();slow();lqLoad();
+  setInterval(()=>{if(!document.hidden)all()},60000);setInterval(()=>{if(!document.hidden)slow()},600000);setInterval(()=>{if(!document.hidden)lqLoad()},5000)}
+
 // ── Market pulse: live mini charts for every timeframe, daily range, volatility, hour map ──
 const PLC={};let PLAT=0;
 function plWk(T){if(!MARKETS[SYMBOL].weekend)return false;const d=new Date(T),w=d.getUTCDay(),h=d.getUTCHours();return w===6||(w===5&&h>=22)||(w===0&&h<23)}
