@@ -757,7 +757,7 @@ function scanOne(){
   S.conf=w?sum/w:0;
   // Trend pullback is judged once per closed 1-minute candle, the way it was tested.
   const c1=S.c['1m'],t=c1&&c1.length?c1[c1.length-1].t:null,rolled=S.bar1!=null&&t!==S.bar1;S.bar1=t;
-  const c15=S.c['15m'],t15=c15&&c15.length?c15[c15.length-1].t:null,rolled15=S.bar15!=null&&t15!==S.bar15;S.bar15=t15;
+  const c15=S.c['15m'],t15=c15&&c15.length?c15[c15.length-1].t:null,rolled15=S.bar15!=null?t15!==S.bar15:(t15!=null&&ready&&Date.now()-t15<18e4);if(ready||S.bar15!=null)S.bar15=t15;   // opened within 3 minutes of a 15M close: still check that close
   if(ready&&S.price!=null){trackSignal();if(!S.sig&&S.mode==='live')tryTrigger(rolled,rolled15)}
 }
 // The entry rules, shared by the live scanner and the backtest. an = analysis per timeframe in TFS order.
@@ -814,7 +814,9 @@ function dipCheck(c15,c1h,c4h,e,T){
   const dist=DIP.slA*A;
   return{up,out,conf:Math.min(100,Math.abs(zp)/DIP.z*100),dist,tp:[e+k1*dist*DIP.t1],fr:[.5],be:false,trail:{k:DIP.trA*A,after:1},tmax:DIP.tmax,z,zp,rsiP:r[k-1],mid:m0,atr:A}
 }
-function liveCheck(){if(S.price==null)return null;const mode=$('mode').value;
+// The strategy being evaluated: normally the selector, but Trend Dip is also checked on every 15M close whatever is selected.
+let MODEOVR=null;const curMode=()=>MODEOVR||$('mode').value;
+function liveCheck(){if(S.price==null)return null;const mode=curMode();
   if(mode==='dip'){const T=Date.now();return dipCheck(closedOf(S.c['15m'],9e5,T),closedOf(S.c['1h'],36e5,T),closedOf(S.c['4h'],144e5,T),S.price,T)}
   const an=TFS.map(t=>S.an[t.k]);return an.every(Boolean)?entryCheck(an,mode,S.price):null}
 /* ---------- sniper entry: the exact prices of the Trend Dip rule ----------
@@ -859,7 +861,7 @@ function renderSniper(){
   else if(q.inZone){st=2;name='IN THE ZONE';sub=`Price is ${beyond} the pullback zone. It must CLOSE there at the candle end to arm the ${side}.`}
   else sub=`Trend is ${q.up?'up':'down'}: hunting a ${side}. Waiting for a ${q.up?'dip':'spike'} to ${f2(q.zone)}.`;
   box.className='panel s'+st+(s?(s.side==='BUY'?' buy':' sell'):'');
-  if($('mode').value!=='dip'&&!s)sub+=' The strategy selector is not on Trend Dip, so this entry will not fire a signal'+(S.sig?' (the running signal is from another strategy).':'.');
+  if($('mode').value!=='dip'&&!s)sub+=S.sig?' A signal from another strategy is running, so Trend Dip waits until it closes.':' Trend Dip stays armed whichever strategy is selected.';
   $('snState').textContent=name;$('snSub').textContent=sub;
   put($('snSide'),`<span class="${q.up?'up-t':'down-t'}" style="font-weight:800;letter-spacing:.12em">${q.agree?side+' ONLY':'NO SIDE'}</span>`);
   const l=Math.max(0,q.left),mm=Math.floor(l/6e4),ss=Math.floor(l%6e4/1e3);$('snClock').textContent=mm+':'+String(ss).padStart(2,'0');
@@ -1260,7 +1262,11 @@ function renderPaper(){
     :`<div class="empty">${PAPER.on?'Waiting for the next signal to book.':'Switch on to book signals automatically with practice money.'}</div>`));
 }
 function tryTrigger(rolled,rolled15){
-  const mode=$('mode').value,tp=mode==='tp',dip=mode==='dip';if(tp&&!rolled||dip&&!rolled15)return;
+  // Trend Dip is always armed, so a signal is never missed because the selector sits on another strategy.
+  if($('mode').value!=='dip'&&rolled15){MODEOVR='dip';try{tryTrigger0(rolled,rolled15)}finally{MODEOVR=null}if(S.sig)return}
+  tryTrigger0(rolled,rolled15)}
+function tryTrigger0(rolled,rolled15){
+  const mode=curMode(),tp=mode==='tp',dip=mode==='dip';if(tp&&!rolled||dip&&!rolled15)return;
   const r=reasons();if(!r.ok)return;
   const a1=S.an['1m'],a5=S.an['5m'],a15=S.an['15m'],buy=r.dir==='up',pl=plan(),e=pl.entry,dist=pl.dist,k=pl.k;
   const ck=r.ck;
