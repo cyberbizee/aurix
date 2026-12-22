@@ -417,6 +417,11 @@ table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background
 .lqpool{display:grid;grid-template-columns:56px 86px 1fr 70px;gap:8px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)}.lqpool:last-child{border-bottom:0}.lqpool b{font-family:var(--mono)}.lqpool span{color:var(--mute)}.lqpool em{font-style:normal;font-family:var(--mono);text-align:right}
 .lqwarn{border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.07);color:var(--gold);border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:8px;line-height:1.45}
 @media(max-width:760px){.lqpool{grid-template-columns:48px 78px 1fr 60px}}
+.msrow{display:grid;grid-template-columns:44px 92px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}.msrow:last-child{border-bottom:0}
+.msrow>b:first-child{font-family:var(--mono);font-size:13px}.msst{font-size:10px;letter-spacing:.1em;padding:3px 0;border-radius:99px;text-align:center;border:1px solid var(--line)}.msst.up{color:var(--up);border-color:rgba(25,227,161,.45)}.msst.down{color:var(--down);border-color:rgba(255,77,109,.45)}
+.msrow div{color:var(--mute);line-height:1.5}.msrow div b{font-family:var(--mono);color:var(--text)}.msrow .ev{color:var(--text)}
+.mst{display:grid;grid-template-columns:1fr 52px 52px 76px 44px;gap:6px 8px;font-size:12px;align-items:center}.mst b{font-size:10px;letter-spacing:.08em;color:var(--mute);font-weight:400;text-transform:uppercase}.mst span{font-family:var(--mono)}.mst span:nth-child(5n+1){font-family:inherit}
+@media(max-width:760px){.msrow{grid-template-columns:36px 82px 1fr}.mst{grid-template-columns:1fr 40px 40px 60px 36px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -541,6 +546,18 @@ table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background
       <div class="plbox"><div class="plh">Liquidity pools · where stops are likely to sit</div><div id="lqPools" class="empty">Loading…</div></div>
       <p class="pf">The order book is the live book of the market this page reads prices from, not your broker's, and large orders can be pulled at any moment. Pools are repeated swing highs and lows on the 15M and 1H charts, where stop orders tend to collect. In a two-year replay, Trend Dip signals that fired right after price broke a fresh 12-hour high or low did worse (253 trades, profit factor 0.96) than the rest (132 trades, 1.40), but a 24-hour break showed no difference, so that evidence is mixed: the panel flags a fresh break as a caution and does not block signals. Not financial advice.</p>
     </section>
+    <section class="panel" id="msz">
+      <h2>Market structure · BOS and change of character <span class="right"><span class="plleg">drawn on the chart</span></span></h2>
+      <div id="msRows" class="empty">Loading…</div>
+      <div class="plbox" style="margin-top:10px"><div class="plh">What the two-year test found (gold, $0.30 cost per trade)</div>
+        <div class="mst"><b>Entry tested</b><b>Trades</b><b>Win %</b><b>Avg / trade</b><b>PF</b>
+          <span class="up-t">Break of structure with the 1H + 4H trend</span><span>260</span><span>54%</span><span class="up-t">+0.24R</span><span class="up-t">1.55</span>
+          <span>Same rule, live gold feed, last 105 days</span><span>46</span><span>43%</span><span class="down-t">−0.05R</span><span class="down-t">0.90</span>
+          <span>Change of character with the trend</span><span>245</span><span>44%</span><span>+0.02R</span><span>1.03</span>
+          <span>Change of character against the trend</span><span>259</span><span>36%</span><span class="down-t">−0.18R</span><span class="down-t">0.71</span>
+          <span>Trend Dip, for comparison</span><span>385</span><span>68%</span><span>+0.03R</span><span>1.09</span></div></div>
+      <p class="pf">A swing high or low is a candle with three lower highs (or higher lows) on each side. A 15M close through the last swing in the direction structure already points is a <b>break of structure (BOS)</b>; a close through it against that direction is a <b>change of character (CHoCH)</b>. In testing, trading the change of character itself had no edge, and trading it against the bigger trend lost. The break of structure with the 1H and 4H trend was the strongest rule found over two years (positive in 7 of 8 quarters, on both buys and sells, and still positive with the cost doubled), but it has been slightly negative over the last 105 days, so it is offered as its own strategy in the selector ("Structure break") and is not switched on by default. Its win rate is lower than Trend Dip's; it earns more per trade because each winner is 1.5 times the risk. Past results do not predict future ones. Not financial advice.</p>
+    </section>
   </div>
 
   <div class="col">
@@ -557,6 +574,7 @@ table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background
       <div class="sigfoot">
         <select id="mode" title="Which strategy fires signals">
           <option value="dip" selected>Trend Dip — 15M snap-back with the 1H + 4H trend, trailing stop (tested best on gold)</option>
+          <option value="bos">Structure break — 15M break of structure with the 1H + 4H trend, one target at 1.5R</option>
           <option value="tp">Trend pullback — about 1 signal a day</option>
           <option value="60">Momentum strict — needs 60% agreement</option>
           <option value="45">Momentum balanced — needs 45% agreement</option>
@@ -843,6 +861,7 @@ function dipCheck(c15,c1h,c4h,e,T){
 // The strategy being evaluated: normally the selector, but Trend Dip is also checked on every 15M close whatever is selected.
 let MODEOVR=null;const curMode=()=>MODEOVR||$('mode').value;
 function liveCheck(){if(S.price==null)return null;const mode=curMode();
+  if(mode==='bos'){const T=Date.now();return bosCheck(closedOf(S.c['15m'],9e5,T),closedOf(S.c['1h'],36e5,T),closedOf(S.c['4h'],144e5,T),S.price,T)}
   if(mode==='dip'){const T=Date.now();return dipCheck(closedOf(S.c['15m'],9e5,T),closedOf(S.c['1h'],36e5,T),closedOf(S.c['4h'],144e5,T),S.price,T)}
   const an=TFS.map(t=>S.an[t.k]);return an.every(Boolean)?entryCheck(an,mode,S.price):null}
 /* ---------- sniper entry: the exact prices of the Trend Dip rule ----------
@@ -1215,7 +1234,7 @@ function renderCmd(){
   // live rows
   const s=S.sig,L=d&&d.last,left=9e5-(Date.now()%9e5),iz=isoLive('15m'),hd=a=>'<tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr>',td=a=>'<tr>'+a.join('')+'</tr>',c=(x,cl)=>`<td${cl?` class="${cl}"`:''}>${x}</td>`;
   let g=hd(['Last Trend Dip','Entry','Stop loss','Target 1','Status','Opened (UTC)'])+(L?td([c(L.side+(L.side==='BUY'?' ▲':' ▼'),'side '+L.side),c(f2(L.entry)),c(f2(L.sl),'r'),c(f2(L.tp),'g'),c(L.status,'m'),c(new Date(L.t).toISOString().slice(5,16).replace('T',' '),'m')]):td([c('—','side FLAT'),c('—'),c('—'),c('—'),c(d?'none in 90 days':'…','m'),c('—')]));
-  g+=hd([s?(s.mode==='dip'?'Live · Trend Dip':'Live · Momentum signal'):'Live','Price now','To stop','To target','Result now','Bar closes in']);
+  g+=hd([s?(s.mode==='dip'?'Live · Trend Dip':s.mode==='bos'?'Live · Structure break':'Live · Momentum signal'):'Live','Price now','To stop','To target','Result now','Bar closes in']);
   if(s){const k1=s.side==='BUY'?1:-1,nx=s.tp[Math.min(s.hit||0,s.tp.length-1)],rr=(S.price-s.entry)*k1/(s.dist||1);g+=td([c(s.side+(k1===1?' ▲':' ▼'),'side '+s.side),c(f2(S.price),k1*(S.price-s.entry)>=0?'g':'r'),c('$'+Math.abs(S.price-s.sl).toFixed(2),'r'),c('$'+Math.abs(nx-S.price).toFixed(2),'g'),c((rr>=0?'+':'')+rr.toFixed(2)+' R',rr>=0?'g':'r'),c(Math.floor(left/6e4)+':'+String(Math.floor(left%6e4/1e3)).padStart(2,'0'))])}
   else g+=td([c('FLAT','side FLAT'),c(f2(S.price),up?'g':'r'),c('—'),c('—'),c('—'),c(Math.floor(left/6e4)+':'+String(Math.floor(left%6e4/1e3)).padStart(2,'0'))]);
   g+=hd(['Channel','Ceiling','Floor','Position','Trend','Agreement']);
@@ -1292,13 +1311,17 @@ function tryTrigger(rolled,rolled15){
   if($('mode').value!=='dip'&&rolled15){MODEOVR='dip';try{tryTrigger0(rolled,rolled15)}finally{MODEOVR=null}if(S.sig)return}
   tryTrigger0(rolled,rolled15)}
 function tryTrigger0(rolled,rolled15){
-  const mode=curMode(),tp=mode==='tp',dip=mode==='dip';if(tp&&!rolled||dip&&!rolled15)return;
+  const mode=curMode(),tp=mode==='tp',dip=mode==='dip',bos=mode==='bos';if(tp&&!rolled||(dip||bos)&&!rolled15)return;
   const r=reasons();if(!r.ok)return;
   const a1=S.an['1m'],a5=S.an['5m'],a15=S.an['15m'],buy=r.dir==='up',pl=plan(),e=pl.entry,dist=pl.dist,k=pl.k;
   const ck=r.ck;
   S.sig={id:Date.now(),side:buy?'BUY':'SELL',k,entry:e,sl:e-k*dist,sl0:e-k*dist,dist,tp:pl.tp,fr:pl.fr,be:pl.be,trail:pl.trail,tmax:pl.tmax,got:0,hit:0,mode,
     conf:Math.abs(S.conf),time:Date.now(),
-    why:dip?[`1H and 4H trends are both ${r.dir} (EMA50 ${buy?'above':'below'} EMA200) — trading with them`,
+    why:bos?[`1H and 4H trends are both ${r.dir}, and 15M structure was already ${buy?'bullish':'bearish'}`,
+        `15M closed ${buy?'above':'below'} the last swing ${buy?'high':'low'} ${f2(ck.ms.lvl)} — a break of structure with the trend`,
+        `Stop $${pl.dist.toFixed(2)} away, beyond the swing it broke from · one target at ${MS.rr}R closes the whole trade`,
+        `London / New York hours · closed at market after 12 hours if still open`]
+      :dip?[`1H and 4H trends are both ${r.dir} (EMA50 ${buy?'above':'below'} EMA200) — trading with them`,
         `15M closed ${Math.abs(ck.zp).toFixed(1)}σ ${buy?'below':'above'} the band (RSI ${ck.rsiP.toFixed(0)}) and has now closed back inside`,
         `Stop 2.5 × 15M ATR ($${ck.atr.toFixed(2)}). Half closes at TP1 (0.5R); the rest then trails the price by $${pl.trail.k.toFixed(2)} (2 × ATR)`,
         `London / New York hours · closed at market after 12 hours if still open`]
@@ -1342,6 +1365,7 @@ async function fetchRange(sym,tf,ms,from,to){let out=[],t=from;
 async function runBacktest(){
   const out=$('btOut'),btn=$('btRun'),sym=VIEW,mk=MARKETS[sym],mode=$('mode').value,dip=mode==='dip',DAYS=+$('btDays').value||30;
   if(S.mode!=='live'){out.textContent='Backtest needs the live feed; it cannot run on demo data.';return}
+  if(mode==='bos'){out.className='empty';out.textContent='This backtest does not cover Structure break yet. Its two-year test results are in the Market structure panel.';return}
   btn.disabled=true;out.className='empty';
   try{
     const END=Math.floor(Date.now()/9e5)*9e5,START=END-DAYS*864e5,H={};
@@ -1677,7 +1701,7 @@ function render(){
     el.querySelector('.ax').textContent=a.adx.toFixed(1);el.querySelector('.mc').textContent=(a.hist>0?'▲ ':'▼ ')+Math.abs(a.hist).toFixed(2);
     el.querySelector('.at').textContent='$'+a.atr.toFixed(2);const q=el.querySelector('.stt');q.textContent=a.st;q.className='stt '+a.stc}
   renderStruct();renderLevels();
-  renderWatch();renderSignal();renderCmd();renderSniper();renderFib();renderIso();renderPulse();renderDollar();renderLiq();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
+  renderWatch();renderSignal();renderCmd();renderSniper();renderFib();renderIso();renderPulse();renderDollar();renderLiq();renderMs();renderPaper();renderScanner();renderCalc();if(S.view==='chart')drawChart();
 }
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 // ── Dollar strength: the inverse of EUR/USD (a stand-in for DXY, which this feed does not carry; the euro is 57.6% of DXY) ──
@@ -1717,6 +1741,33 @@ function lqPools(){const c15=S.c['15m'],c1h=S.c['1h'],p=S.price;if(!c15||c15.len
   // a fresh break of the 12-hour high or low by one of the last two candles
   const L=c15.length-1,seg=c15.slice(Math.max(0,L-50),L-1),h12=Math.max(...seg.map(x=>x.h)),l12=Math.min(...seg.map(x=>x.l)),r2h=Math.max(c15[L].h,c15[L-1].h),r2l=Math.min(c15[L].l,c15[L-1].l);
   return{up:cl(hi,true),dn:cl(lo,false),h12,l12,brokeUp:r2h>h12,brokeDn:r2l<l12}}
+
+// ── Market structure: swing pivots, break of structure (BOS) and change of character (CHoCH) ──
+// A swing is a candle whose high (low) is not exceeded by the n candles on each side, so it is only known n candles later.
+// A close through the last swing is BOS when structure already points that way, CHoCH when it points the other way.
+const MS={n:3,rr:1.5,minA:1,maxA:4,tmax:12*36e5},MSC={};
+function msRun(c,n=MS.n){const ev=[];let dir=0,lh=null,ll=null;
+  for(let i=0;i<c.length;i++){const p=i-n;if(p>=n){let H=true,Lw=true;for(let j=p-n;j<=p+n;j++){if(c[j].h>c[p].h)H=false;if(c[j].l<c[p].l)Lw=false}if(H)lh={px:c[p].h,i:p,t:c[p].t};if(Lw)ll={px:c[p].l,i:p,t:c[p].t}}
+    if(lh&&c[i].c>lh.px){let lo=Infinity;for(let j=lh.i;j<=i;j++)lo=Math.min(lo,c[j].l);ev.push({i,t:c[i].t,k:dir===-1?'choch':'bos',d:1,lvl:lh.px,ft:lh.t,ext:lo});dir=1;lh=null}
+    else if(ll&&c[i].c<ll.px){let hi=-Infinity;for(let j=ll.i;j<=i;j++)hi=Math.max(hi,c[j].h);ev.push({i,t:c[i].t,k:dir===1?'choch':'bos',d:-1,lvl:ll.px,ft:ll.t,ext:hi});dir=-1;ll=null}}
+  return{ev,dir,lh,ll}}
+function msOf(tf){const c=closedOf(S.c[tf.k],tf.ms,Date.now());if(!c||c.length<40)return null;const key=SYMBOL+tf.k,lt=c[c.length-1].t,m=MSC[key];if(m&&m.lt===lt)return m.v;const v=msRun(c.slice(-500));MSC[key]={lt,v};return v}
+// Structure break: a 15M BOS in the direction of the 1H and 4H trends. Stop beyond the swing it broke from, one target at 1.5R.
+function bosCheck(c15,c1h,c4h,e,T){
+  if(c15.length<120||c1h.length<210||c4h.length<210)return{up:true,out:['Loading candles…'],conf:0,dist:0};
+  const c=c15.slice(-500),L=c.length-1,m=msRun(c),last=m.ev[m.ev.length-1],A=atr(c)[L],tr=x=>{const h=x.map(y=>y.c),a=ema(h,50),b=ema(h,200);return a[a.length-1]>b[b.length-1]};
+  const up=tr(c1h),up4=tr(c4h),w=up?'up':'down',k1=up?1:-1,out=[],fresh=!!last&&last.i===L&&last.k==='bos'&&(last.d===1)===up,pend=up?m.lh:m.ll;
+  if(up4!==up)out.push(`1H trend is ${w} but 4H trend is ${up4?'up':'down'} — Structure break needs both to agree`);
+  if(!fresh)out.push(`Trend is ${w}, so only ${up?'buys':'sells'}. Waiting for a 15M close ${up?'above the last swing high':'below the last swing low'}${pend?' ('+f2(pend.px)+')':''} while 15M structure is ${up?'bullish':'bearish'}${m.dir===k1?'':' (it is '+(m.dir===1?'bullish':m.dir===-1?'bearish':'unset')+' now, so the next break that way would be a change of character, not an entry)'}`);
+  const hr=new Date(T).getUTCHours();if(hr<DIP.h0||hr>=DIP.h1)out.unshift(`Outside London / New York hours — Structure break only fires ${DIP.h0}:00–${DIP.h1}:00 UTC`);
+  let dist=fresh?Math.abs(c[L].c-last.ext)+.2*A:1.5*A;dist=Math.max(dist,MS.minA*A);
+  if(fresh&&dist>MS.maxA*A)out.push(`The swing it broke from is ${(dist/A).toFixed(1)} ATR away — too wide a stop, so this break is skipped`);
+  return{up,out,conf:fresh?100:0,dist,tp:[e+k1*dist*MS.rr],fr:[1],be:false,trail:null,tmax:MS.tmax,atr:A,ms:last}}
+function renderMs(){const box=$('msRows');if(!box)return;let h='';const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+'m ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago'};
+  for(const tf of TFS){const m=msOf(tf);if(!m){h+=`<div class="msrow"><b>${tf.n}</b><span class="msst">…</span><div>Loading candles…</div></div>`;continue}
+    const e=m.ev[m.ev.length-1],d=m.dir,up=m.lh?`close above <b>${f2(m.lh.px)}</b> = ${d===1?'BOS ↑ (continuation)':'<span class="up-t">CHoCH ↑ (character change)</span>'}`:'no swing high above yet',dn=m.ll?`close below <b>${f2(m.ll.px)}</b> = ${d===-1?'BOS ↓ (continuation)':'<span class="down-t">CHoCH ↓ (character change)</span>'}`:'no swing low below yet';
+    h+=`<div class="msrow"><b>${tf.n}</b><span class="msst ${d===1?'up':d===-1?'down':''}">${d===1?'BULLISH':d===-1?'BEARISH':'UNSET'}</span><div>${e?`<span class="ev">Last: <b class="${e.d===1?'up-t':'down-t'}">${e.k==='bos'?'BOS':'CHoCH'} ${e.d===1?'↑':'↓'}</b> through <b>${f2(e.lvl)}</b> · ${ago(e.t+tf.ms)}</span><br>`:''}${up} · ${dn}</div></div>`}
+  put(box,h);box.className=''}
 function renderLiq(){const box=$('lqz');if(!box)return;const p=S.price,bk=LQ.book&&LQ.book.sym===SYMBOL?LQ.book:null,gold=SYMBOL==='PAXGUSDT',unit=gold?'oz':M().name.slice(0,3),$d=v=>'$'+Math.abs(v).toFixed(2);
   $('lqAge').textContent=bk?'book updated '+Math.max(0,Math.round((Date.now()-LQ.t)/1000))+'s ago':'';
   if(!bk){if(LQ.err)put($('lqBook'),'<span class="empty">Order book could not be loaded ('+LQ.err.slice(0,60)+'). Retrying…</span>')}
@@ -1914,6 +1965,13 @@ function drawChart(){
   {const fz=S.chartTf===FIBTF?fibLive():null;if(fz&&fz.P&&fz.P.active){const q=fz.P;cx.globalAlpha=.75;for(const r of [[q.pb,'#5b86ff','PB'],[q.r1,'#f59a3c','R1'],[q.r2,'#c77be6','R2']])for(const x of r[0])if(x>lo&&x<hi)tag(x,r[1],r[2]+' '+f2(x),[3,3]);cx.globalAlpha=1}}
   PR=0;{const kl=keyLevels();if(kl){cx.globalAlpha=.5;for(const r of kl.L)if(r.s!=='AH'&&r.s!=='AL'&&r.p>lo&&r.p<hi)tag(r.p,'#7f8db0',r.s+' '+f2(r.p),[1,5]);cx.globalAlpha=1}}
   if(!s){const pl=plan();if(pl){cx.globalAlpha=.45;const ln=(p,col,t)=>{if(p>lo&&p<hi)tag(p,col,t,[2,6])};ln(pl.sl,'#ff4d6d','SL?');pl.tp.forEach((p,i)=>ln(p,'#19e3a1','T'+(i+1)+'?'));cx.globalAlpha=1}}
+  // market structure: the level each BOS / CHoCH broke, and the two swings whose break comes next
+  {const tfm=TFS.find(t=>t.k===S.chartTf),m=tfm?msOf(tfm):null;if(m){const ix=new Map();for(let i=st;i<cs.length;i++)ix.set(cs[i].t,i);
+    const vis=m.ev.filter(e=>ix.has(e.t)).slice(-10);for(const e of vis){const i1=ix.get(e.t),i0=ix.has(e.ft)?ix.get(e.ft):st,yy=Math.round(y(e.lvl))+.5,col=e.d===1?'25,227,161':'255,77,109',ch=e.k==='choch';
+      cx.strokeStyle=`rgba(${col},${ch?.95:.6})`;cx.lineWidth=ch?1.6:1;cx.setLineDash(ch?[5,3]:[]);cx.beginPath();cx.moveTo(x(i0),yy);cx.lineTo(x(i1),yy);cx.stroke();cx.setLineDash([]);
+      const tx=ch?'CHoCH':'BOS',wd=cx.measureText(tx).width;ZL.push([tx,(x(i0)+x(i1))/2-wd/2,e.d===1?yy-10:yy+11,`rgb(${col})`,ch?1:.8])}
+    for(const [sw,up] of [[m.lh,true],[m.ll,false]])if(sw&&ix.has(sw.t)){const yy=Math.round(y(sw.px))+.5;cx.strokeStyle='rgba(245,196,81,.55)';cx.lineWidth=1;cx.setLineDash([1,4]);cx.beginPath();cx.moveTo(x(ix.get(sw.t)),yy);cx.lineTo(W-G,yy);cx.stroke();cx.setLineDash([]);
+      cx.fillStyle='rgba(245,196,81,.9)';cx.fillText(up?'swing high':'swing low',x(ix.get(sw.t))+4,up?yy-7:yy+8)}}}
   // zone names on a dark plate so candles and lines never hide them
   for(const z of ZL){if(z[2]>H-B-9||z[2]<T+8)continue;const w=cx.measureText(z[0]).width;cx.globalAlpha=.88;cx.fillStyle='#07080c';cx.fillRect(z[1]-3,z[2]-8,w+10,16);cx.globalAlpha=z[4];cx.strokeStyle=z[3];cx.strokeRect(z[1]-2.5,z[2]-7.5,w+9,15);cx.fillStyle=z[3];cx.fillText(z[0],z[1]+2,z[2]);cx.globalAlpha=1}
   PR=3;if(S.price!=null){const up=S.prev==null||S.price>=S.prev;tag(S.price,up?'#19e3a1':'#ff4d6d',f2(S.price),[2,3])}
