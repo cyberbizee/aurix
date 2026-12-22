@@ -408,6 +408,7 @@ table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background
 .plv em{font-style:normal;font-size:10px;letter-spacing:.08em;text-align:right}
 #plHours{display:block;width:100%;height:150px}
 @media(max-width:760px){.plgrid{grid-template-columns:repeat(2,1fr)}.plrow{grid-template-columns:1fr}}
+#snDir{border:1px solid var(--line);border-radius:10px;background:#0a0c12;padding:10px 12px;margin:10px 0;font-size:12px}#snDir:empty{display:none}.sdh{font-size:10px;letter-spacing:.16em;color:var(--gold);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}.sdh b{letter-spacing:.06em}.sdh .mu{color:var(--mute)}.sdr{display:grid;grid-template-columns:64px 52px 1fr;gap:8px;padding:2px 0;color:var(--mute)}.sdr b{font-family:var(--mono)}.sdr span b{color:var(--text)}.sdn{color:var(--mute);margin-top:6px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -559,7 +560,8 @@ table.cmd td.side{font-weight:900;color:#07080c}table.cmd td.side.BUY{background
       <div class="snsteps" id="snSteps"></div>
       <div class="snlad" id="snLad"></div>
       <div id="snRows"></div>
-      <div id="snNote">The exact prices of the Trend Dip rule, worked out live on every tick. In a 150-day test on gold that rule won 80% of 61 trades (after a $0.30 spread; almost all were sells in a falling market, so a rising market is untested). This panel shows where and when the entry is; it does not change those odds. Past results do not promise future ones. Not financial advice.</div>
+      <div id="snDir"></div>
+      <div id="snNote">The exact prices of the Trend Dip rule, worked out live on every tick. The rule trades both ways: buys when the 1H and 4H trends are both up, sells when both are down, nothing when they disagree. In the recent falling market it took only sells and won about 80% of them (after a $0.30 spread). Over two years of gold-token (PAXG) prices, which included a long rise, the same rule took 240 buys and 147 sells and won 68% of each, but averaged only +0.03R a trade (profit factor 1.09), and the first of those two years lost. So treat the 80% as a good recent stretch, not the long-run rate. This panel shows where and when the entry is; it does not change those odds. Past results do not promise future ones. Not financial advice.</div>
     </section>
 
     <section class="panel" id="fibz">
@@ -836,8 +838,14 @@ function snipe(){
   return{up,k1,agree,hours,stretched,rOK,rLast:rsi(cl)[n-1],rNow,inZone,zone,mid,hi,lo,zNow,zLast:ck.z,A,dist,left:9e5-(T%9e5),
     armed:agree&&hours&&stretched&&rOK,confirmNow:stretched&&!inZone}
 }
+// Which way Trend Dip may trade, and how far each trend is from flipping (EMA50 vs EMA200 on 1H and 4H).
+function dirBox(){const g=k=>{const c=S.c[k];if(!c||c.length<210)return null;const h=c.map(x=>x.c),a=ema(h,50),b=ema(h,200);return{a:a[a.length-1],b:b[b.length-1]}},h1=g('1h'),h4=g('4h');
+  if(!h1||!h4)return'';const u1=h1.a>h1.b,u4=h4.a>h4.b,st=u1&&u4?['BUY ONLY','up-t']:!u1&&!u4?['SELL ONLY','down-t']:['NO TRADES — TRENDS DISAGREE','mu'],
+    row=(n,x,u)=>`<div class="sdr"><span>${n} trend</span><b class="${u?'up-t':'down-t'}">${u?'UP':'DOWN'}</b><span>EMA50 ${f2(x.a)} is <b>$${Math.abs(x.a-x.b).toFixed(2)}</b> ${u?'above':'below'} EMA200 ${f2(x.b)}</span></div>`,
+    next=u1&&u4?'Sells start only after both trends turn down.':!u1&&!u4?'Buys start only after BOTH trends turn up (EMA50 crosses above EMA200). That takes a sustained rise, usually days, not one bounce.':'It waits here until the two trends agree again; whichever way they agree is the side it trades.';
+  return`<div class="sdh">DIRECTION SWITCH <b class="${st[1]}">${st[0]}</b></div>${row('1H',h1,u1)}${row('4H',h4,u4)}<div class="sdn">${next}</div>`}
 function renderSniper(){
-  const box=$('sniper');if(!box)return;const q=snipe(),s=S.sig&&S.sig.mode==='dip'?S.sig:null;
+  const box=$('sniper');if(!box)return;{const d=$('snDir');if(d)put(d,dirBox())}const q=snipe(),s=S.sig&&S.sig.mode==='dip'?S.sig:null;
   if(!q){put($('snRows'),'');return}
   const side=q.up?'BUY':'SELL',beyond=q.up?'below':'above',inside=q.up?'above':'below',p=S.price,$d=v=>'$'+Math.abs(v).toFixed(2);
   let st=1,name='HUNTING',sub;
